@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 
 // Include the site's static pages, excluding error pages.
-const pages = import.meta.glob(['./*.astro', '!./404.astro', '!./500.astro']);
+const pages = import.meta.glob(['./**/*.astro', '!./404.astro', '!./500.astro']);
 
 export const GET: APIRoute = ({ site }) => {
   const entries = Object.keys(pages).sort().map(file => {

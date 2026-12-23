@@ -1,9 +1,8 @@
 ---
 interface Props { pages: Record<string, string> }
 const groups = {
-  Pages: { Home: '/', ...Astro.props.pages, Uses: '/uses/' },
+  Pages: { Home: '/', ...Astro.props.pages, Uses: '/uses/', 'Mathematical Modeling': '/projects/modeling/' },
   Actions: { 'Toggle theme': 'theme', 'Open Lorenz attractor': 'lorenz' },
-  External: { GitHub: 'https://github.com/hemdadlani' },
 };
 ---
 <command-palette>
@@ -20,7 +19,7 @@ const groups = {
           <div class="label" aria-hidden="true">{group}</div>
           {Object.entries(entries).map(([label, action], index) => (
             <div role="option" id={`cmd-${group}-${index}`} data-action={action} aria-selected="false">
-              {label}<span aria-hidden="true">{group === 'External' ? '↗' : '↵'}</span>
+              {label}<span aria-hidden="true">↵</span>
             </div>
           ))}
         </div>
@@ -80,7 +79,6 @@ const groups = {
         dialog.close();
         if (action === 'theme') document.querySelector<HTMLButtonElement>('#theme')!.click();
         else if (action === 'lorenz') document.querySelector<HTMLButtonElement>('[aria-controls="lorenz"]')!.click();
-        else if (action.startsWith('https:')) location.assign(action);
         else if (location.pathname === action) window.scrollTo(0, 0);
         else void navigate(action);
       }
@@ -133,7 +131,9 @@ const groups = {
   dialog[open] { display: flex; flex-direction: column; }
   dialog::backdrop { background: rgb(5 10 20 / 46%); }
   .search { display: flex; padding: 12px 16px; gap: 8px; border-bottom: 1px solid var(--line); }
-  input { min-width: 0; flex: 1; font-size: 16px; outline: none; }
+  input { min-width: 0; flex: 1; font-size: 16px; caret-color: var(--purple); }
+  input:focus-visible { outline: none; }
+  .search:has(input:focus-visible) { border-bottom-color: color-mix(in srgb, var(--purple) 40%, var(--line)); }
   input::placeholder, button, .label, p { color: var(--muted); }
   button { cursor: pointer; font-size: 12px; border: 1px solid var(--line); border-radius: 5px; padding: 4px 9px; }
   #results { padding: 0 8px 8px; overflow-y: auto; overscroll-behavior: contain; }

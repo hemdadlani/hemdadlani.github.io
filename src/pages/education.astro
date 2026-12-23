@@ -12,7 +12,7 @@ function classUrl(term: string, code: string) {
 const semesters = [
   {
     term: 'Spring 2027',
-    planned: true,
+    status: 'Planned',
     courses: [
       ['DATA C140', 'Probability for Data Science'],
       ['INTEGBI 38', 'The Animal in You: Evolutionary Traces in the Human Body'],
@@ -47,7 +47,11 @@ const semesters = [
       ['MATH 55', 'Discrete Mathematics'],
     ],
   },
-];
+] satisfies {
+  term: string;
+  status?: 'Planned' | 'In progress';
+  courses: [string, string][];
+}[];
 ---
 <Site page="Education" description="Hem Dadlani’s studies at UC Berkeley and the College of San Mateo.">
   <Heading>Education</Heading>
@@ -63,9 +67,9 @@ const semesters = [
   <section class="row">
     <h3>Coursework</h3>
     <div>
-      {semesters.map(({ term, courses, planned }, index) => (
-        <details class="term" open={index === 0}>
-          <summary>{term}{planned && <small>Planned</small>}</summary>
+      {semesters.map(({ term, courses, status }, index) => (
+        <details class="term" data-status={status} open={index === 0}>
+          <summary>{term}{status && <small>{status}</small>}</summary>
           <ul>
             {courses.map(([code, title]) => (
               <li><a href={classUrl(term, code)}>{code}</a>{title}</li>
@@ -109,13 +113,14 @@ const semesters = [
   h2 { margin-top: 48px; font-size: 30px; }
   .dates, small { font-size: 14px; color: var(--muted); font-weight: 400; }
   .dates { margin-top: 6px; }
-  small { margin-left: 12px; }
+  small { margin-left: 12px; color: var(--purple); }
+  .term[data-status] { --marker-color: var(--purple); }
   .row { display: grid; align-items: baseline; margin-top: 22px; padding-top: 22px; gap: 16px; grid-template-columns: 25% 1fr; }
   h3 { color: var(--muted); font-weight: 450; }
   h4 { margin-bottom: 10px; font-size: 17px; font-weight: 550; }
   @media(max-width: 680px) { .row { grid-template-columns: 1fr; } }
   .majors { font-size: 17px; }
-  .term { position: relative; padding-left: 26px; }
+  .term { position: relative; padding-left: 26px; --marker-color: var(--blue); }
   .term:not(:last-child) { padding-bottom: 12px; }
   .term:not(:last-child)::before {
     content: '';
@@ -142,12 +147,12 @@ const semesters = [
     left: 1px;
     width: 9px;
     height: 9px;
-    border: 2px solid var(--blue);
+    border: 2px solid var(--marker-color);
     border-radius: 50%;
     background: var(--paper);
     box-shadow: 0 0 0 4px var(--paper);
   }
-  .term[open] summary::before { background: var(--blue); }
+  .term[open] summary::before { background: var(--marker-color); }
   summary::after { content: '+'; margin-left: auto; font-size: 20px; font-weight: 400; color: var(--blue); }
   .term[open] summary::after { content: '−'; }
   summary:hover { color: var(--blue); }

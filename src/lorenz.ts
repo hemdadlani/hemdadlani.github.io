@@ -44,7 +44,9 @@ export function openLorenz(dialog: HTMLDialogElement) {
     ctx.clearRect(0, 0, width, height);
     ctx.translate(width / 2, height / 2);
     ctx.rotate(-0.16);
-    ctx.strokeStyle = ctx.fillStyle = getComputedStyle(canvas).color;
+    const blue = getComputedStyle(canvas).color;
+    const purple = getComputedStyle(coords[0]).color;
+    ctx.fillStyle = purple;
     ctx.lineWidth = Math.max(0.8, Math.min(scale * 0.08, 2));
     let u = 0, v = 0;
     for (let i = 0; i < points.length; i++) {
@@ -53,6 +55,9 @@ export function openLorenz(dialog: HTMLDialogElement) {
         ctx.beginPath();
         if (i) ctx.moveTo(u, v);
         ctx.globalAlpha = 0.18 + 0.82 * i / length;
+        // Keep older loops blue, then blend toward the moving point.
+        const weight = Math.max(0, (i + 400) / length * 2 - 1);
+        ctx.strokeStyle = weight ? `color-mix(in srgb, ${blue}, ${purple} ${weight * 100}%)` : blue;
       }
       u = scale * (a * cy + b * sy);
       v = scale * ((b * cy - a * sy) * sp - c * cp);

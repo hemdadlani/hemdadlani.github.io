@@ -13,7 +13,7 @@ const icons = {
   arrow:'M5 19 19 5M6 5h13v13'
 };
 const pages = { About: '/about/', Education: '/education/', Projects: '/projects/' };
-interface Props { page: keyof typeof pages | 'Home' | 'Uses' | '404'; description: string }
+interface Props { page: keyof typeof pages | 'Home' | 'Uses' | 'Mathematical Modeling' | '404'; description: string }
 const { page, description } = Astro.props;
 const title = page === 'Home' ? 'Hem Dadlani' : page === '404' ? 'Page not found · Hem Dadlani' : page + ' · Hem Dadlani';
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -74,14 +74,46 @@ const image = new URL('/share.png', Astro.site);
   <Lorenz />
   <div class="page-body">
     <main id="content" tabindex="-1"><slot /></main>
-    <footer class="flex flex-wrap items-center justify-between gap-4">
+    <footer class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <div>© {new Date().getFullYear()} Hem Dadlani</div>
-      <a class="inline-flex items-center gap-1" href="https://github.com/hemdadlani">
-        GitHub<svg class="size-3" aria-hidden="true"><use href="#arrow"/></svg>
-      </a>
+      <berkeley-clock>
+        <button class="tabular-nums whitespace-nowrap cursor-pointer" disabled>
+          Berkeley, CA<span></span>
+        </button>
+      </berkeley-clock>
     </footer>
   </div>
   <script>
+    class BerkeleyClock extends HTMLElement {
+      private timer?: number;
+      private use24Hour = false;
+      connectedCallback() {
+        try { this.use24Hour = localStorage.clockFormat === '24'; } catch {}
+        const button = this.querySelector('button')!;
+        button.disabled = false;
+        button.onclick = () => {
+          this.use24Hour = !this.use24Hour;
+          try { localStorage.clockFormat = this.use24Hour ? '24' : '12'; } catch {}
+          this.update();
+        };
+        this.update();
+      }
+      private update() {
+        window.clearTimeout(this.timer);
+        const time = new Date().toLocaleTimeString('en-US', {
+          timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit',
+          hourCycle: this.use24Hour ? 'h23' : 'h12',
+        });
+        this.querySelector('span')!.textContent = ' · ' + time;
+        const button = this.querySelector('button')!;
+        button.title = 'Switch to ' + (this.use24Hour ? '12' : '24') + '-hour time';
+        button.setAttribute('aria-label', 'Berkeley, CA · ' + time + '. ' + button.title);
+        this.timer = window.setTimeout(() => this.update(), 60000 - Date.now() % 60000);
+      }
+      disconnectedCallback() { window.clearTimeout(this.timer); }
+    }
+    customElements.define('berkeley-clock', BerkeleyClock);
+
     // Re-selecting the current page should only return to the top.
     document.addEventListener('click', (event) => {
       if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

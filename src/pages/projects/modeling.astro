@@ -1,0 +1,228 @@
+---
+import Site from '../../layouts/Site.astro';
+import Heading from '../../components/Heading.astro';
+---
+<Site page="Mathematical Modeling" description="Experiment with Kepler’s laws and cycloids in two interactive models from Math 690.">
+  <a href="/projects/">← Projects</a>
+  <Heading>Mathematical Modeling</Heading>
+  <p>These are browser adaptations of two <a href="https://github.com/hemdadlani/CSMMath690Projects">Python simulations</a> from my Math 690 independent study with Professor Hasson at the College of San Mateo.</p>
+  <model-lab>
+    <section>
+      <h2>Planetary motion</h2>
+      <p>How long is a year on another planet? For a star the mass of the Sun, the orbital period in years is <em>T = a<sup>3/2</sup></em>, where <em>a</em> is the semi-major axis in astronomical units (AU).</p>
+      <figure>
+        <svg viewBox="0 0 600 330" role="img" aria-label="A planet orbiting a star, with a dashed reference orbit at one AU">
+          <circle cx="300" cy="165" r="72" class="guide" />
+          <ellipse id="orbit" cx="300" cy="165" rx="108" ry="108" />
+          <line id="radius" x1="300" y1="165" x2="408" y2="165" />
+          <circle cx="300" cy="165" r="9" class="sun" />
+          <circle id="planet" cx="408" cy="165" r="6" />
+        </svg>
+        <figcaption>Dashed circle · 1 AU</figcaption>
+      </figure>
+      <div class="tools">
+        <strong id="period"></strong>
+        <button id="play">Play</button><button id="reset">Reset</button>
+      </div>
+      <div class="inputs">
+        <label>Semi-major axis <span></span><input type="range" min="0.5" max="2" step="0.05" value="1.5" /></label>
+        <label>Eccentricity <span></span><input type="range" min="0" max="0.8" step="0.05" value="0" /></label>
+        <label>Years per second <span></span><input type="range" min="0.05" max="0.5" step="0.05" value="0.15" /></label>
+      </div>
+      <p>Try increasing eccentricity while keeping the semi-major axis fixed. The planet moves faster near the star, yet the length of its year stays the same.</p>
+    </section>
+    <section>
+      <h2>The cycloid</h2>
+      <p>Imagine a dot of paint on a bicycle tire. As the wheel rolls without slipping, the dot traces a curve called a cycloid. Drag the slider to follow it through two turns.</p>
+      <figure>
+        <svg viewBox="0 0 600 166" role="img" aria-label="A rolling wheel tracing a cycloid over two revolutions">
+          <path class="ground" d="M8 138 H592" />
+          <path id="preview" class="guide" />
+          <path id="trace" class="trail" />
+          <g id="wheel">
+            <circle r="40" class="rim" />
+            <path class="diameter" d="M0 -40 V40" />
+            <circle cy="40" r="4" class="hub" />
+          </g>
+        </svg>
+        <figcaption>0 turns <span>1 turn</span> 2 turns</figcaption>
+      </figure>
+      <div class="tools">
+        <strong id="angle"></strong>
+        <button id="roll">Play</button><button id="rewind">Reset</button>
+      </div>
+      <div class="inputs">
+        <label>Rotation<input id="rotation" type="range" min="0" max="720" value="0" /></label>
+        <label>Turns per second <span></span><input id="rate" type="range" min="0.05" max="0.5" step="0.05" value="0.2" /></label>
+      </div>
+      <p>At each sharp tip, the dot touches the ground and stops for an instant. At the top of the wheel it moves twice as fast as the center.</p>
+    </section>
+  </model-lab>
+</Site>
+<style>
+  model-lab { display: block; }
+  section { margin-top: 44px; }
+  a + :global(h1) { margin-top: 24px; }
+  p { margin-top: 14px; }
+  figure { margin-top: 22px; background: color-mix(in srgb,var(--blue) 5%,var(--paper)); border-radius: 10px; padding: 14px; }
+  svg { display: block; width: 100%; height: auto; stroke: var(--blue); overflow: visible; }
+  .guide { stroke: var(--muted); stroke-dasharray: 4 6; opacity: .6; }
+  #radius, .diameter { stroke: var(--purple); }
+  #radius { stroke-dasharray: 4 6; }
+  .sun { fill: light-dark(#bd6413,#ffcb72); stroke: none; }
+  #planet, .hub { fill: var(--blue); }
+  .ground, .rim { stroke: var(--muted); opacity: .7; }
+  .hub { stroke: none; }
+  .trail { stroke-width: 2; vector-effect: non-scaling-stroke; }
+  figcaption,.tools,label { display: flex; align-items: center; gap: 12px; }
+  figcaption { justify-content: space-between; font-size: 12px; color: var(--muted); }
+  .tools { margin: 12px 0; flex-wrap: wrap; }
+  strong { margin-right: auto; font-weight: 550; color: var(--purple); }
+  button { color: var(--blue); cursor: pointer; min-height: 44px; min-width: 50px; }
+  button:hover { text-decoration: underline; }
+  .inputs { display: grid; grid-template-columns: repeat(auto-fit,minmax(185px,1fr)); gap: 10px 24px; }
+  label { flex-wrap: wrap; gap: 4px; justify-content: space-between; font-size: 14px; }
+  label span { color: var(--purple); font-variant-numeric: tabular-nums; }
+  input { width: 100%; height: 28px; accent-color: var(--blue); cursor: pointer; }
+</style>
+<script>
+  class ModelLab extends HTMLElement {
+    private frame = 0;
+    private rolling = 0;
+    private autoplay?: IntersectionObserver;
+    disconnectedCallback() {
+      this.autoplay?.disconnect();
+      cancelAnimationFrame(this.frame);
+      cancelAnimationFrame(this.rolling);
+    }
+    connectedCallback() {
+      const el = (id: string) => this.querySelector<HTMLElement>('#' + id)!;
+      const inputs = [...this.querySelectorAll('input')];
+      const [axis, eccentricity, speed, rotation, rate] = inputs;
+      function show(input: HTMLInputElement, value: string) {
+        input.previousElementSibling!.textContent = value;
+        input.setAttribute('aria-valuetext', value);
+      }
+      let phase = 0;
+      let period = 1;
+      let previous = 0;
+      let running = false;
+      const play = el('play');
+      const orbit = this.querySelector('ellipse')!;
+      const planet = this.querySelector<SVGCircleElement>('#planet')!;
+      const radius = this.querySelector('line')!;
+      function position() {
+        const e = eccentricity.valueAsNumber;
+        // Solve Kepler's equation for eccentric anomaly at uniform mean motion.
+        let E = phase;
+        for (let i = 0; i < 8; i++) E -= (E - e * Math.sin(E) - phase) / (1 - e * Math.cos(E));
+        const x = orbit.cx.baseVal.value + orbit.rx.baseVal.value * Math.cos(E);
+        const y = 165 - orbit.ry.baseVal.value * Math.sin(E);
+        planet.cx.baseVal.value = radius.x2.baseVal.value = x;
+        planet.cy.baseVal.value = radius.y2.baseVal.value = y;
+      }
+      function configure() {
+        const a = axis.valueAsNumber, e = eccentricity.valueAsNumber;
+        period = a ** 1.5;
+        orbit.cx.baseVal.value = 300 - 72 * a * e;
+        orbit.rx.baseVal.value = 72 * a;
+        orbit.ry.baseVal.value = 72 * a * Math.sqrt(1 - e * e);
+        el('period').textContent = 'Period · ' + period.toFixed(2) + (period === 1 ? ' year' : ' years');
+        show(axis, a.toFixed(2) + ' AU');
+        show(eccentricity, e.toFixed(2));
+        show(speed, speed.value);
+        position();
+      }
+      const tick = (now: number) => {
+        const elapsed = Math.min(now - previous, 100) / 1000;
+        previous = now;
+        phase = (phase + elapsed * speed.valueAsNumber * 2 * Math.PI / period) % (2 * Math.PI);
+        position();
+        this.frame = requestAnimationFrame(tick);
+      };
+      const setRunning = (value: boolean) => {
+        cancelAnimationFrame(this.frame);
+        running = value;
+        play.textContent = running ? 'Pause' : 'Play';
+        previous = performance.now();
+        if (running) this.frame = requestAnimationFrame(tick);
+      };
+      play.onclick = () => setRunning(!running);
+      el('reset').onclick = () => {
+        phase = 0;
+        for (const input of [axis, eccentricity, speed]) input.value = input.defaultValue;
+        configure();
+      };
+      axis.oninput = eccentricity.oninput = speed.oninput = configure;
+      configure();
+      setRunning(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+      const roll = el('roll');
+      const start = 300 - 80 * Math.PI;
+      // A wheel of radius 40 advances 40θ units as it turns through θ radians.
+      function path() {
+        const points = [];
+        for (let degree = 0; degree <= 720; degree++) {
+          const t = degree * Math.PI / 180;
+          const x = start + 40 * (t - Math.sin(t));
+          const y = 98 + 40 * Math.cos(t);
+          points.push(x.toFixed(2) + ',' + y.toFixed(2));
+        }
+        return points;
+      }
+      const blue = path();
+      el('preview').setAttribute('d', 'M' + blue.join(' '));
+      let degrees = rotation.valueAsNumber;
+      function drawWheel() {
+        const d = Math.round(degrees);
+        rotation.value = String(d);
+        rotation.setAttribute('aria-valuetext', d + ' degrees');
+        el('angle').textContent = d + '°';
+        el('wheel').setAttribute('transform', 'translate(' + (start + 40 * d * Math.PI / 180) + ' 98) rotate(' + d + ')');
+        el('trace').setAttribute('d', 'M' + blue.slice(0, d + 1).join(' '));
+      }
+      let last = 0;
+      const stop = () => {
+        this.autoplay?.disconnect();
+        cancelAnimationFrame(this.rolling);
+        this.rolling = 0;
+        roll.textContent = degrees >= 720 ? 'Replay' : 'Play';
+      };
+      const advance = (now: number) => {
+        degrees = Math.min(720, degrees + Math.min(100, now - last) * 0.36 * rate.valueAsNumber);
+        last = now;
+        drawWheel();
+        if (degrees >= 720) stop();
+        else this.rolling = requestAnimationFrame(advance);
+      };
+      const startRolling = () => {
+        this.autoplay?.disconnect();
+        if (degrees >= 720) degrees = 0;
+        roll.textContent = 'Pause';
+        last = performance.now();
+        this.rolling = requestAnimationFrame(advance);
+      };
+      roll.onclick = () => this.rolling ? stop() : startRolling();
+      rotation.oninput = () => {
+        degrees = rotation.valueAsNumber;
+        stop();
+        drawWheel();
+      };
+      rate.oninput = () => show(rate, rate.value);
+      el('rewind').onclick = () => {
+        degrees = 0;
+        stop();
+        drawWheel();
+      };
+      show(rate, rate.value);
+      drawWheel();
+      this.autoplay = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio < 0.6) return;
+        this.autoplay?.disconnect();
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) startRolling();
+      }, { threshold: 0.6 });
+      this.autoplay.observe(rotation.closest('section')!.querySelector('figure')!);
+    }
+  }
+  customElements.define('model-lab', ModelLab);
+</script>

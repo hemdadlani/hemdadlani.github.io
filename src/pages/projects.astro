@@ -1,9 +1,17 @@
 ---
 import Site from '../layouts/Site.astro';
 import Heading from '../components/Heading.astro';
+import GitHubIcon from '../components/GitHubIcon.astro';
 
 // Project dates, newest first.
 const projects = [
+  {
+    date: '2026-12',
+    name: 'LeanProofs',
+    repo: 'LeanProofs',
+    description: 'Research notes, formal proofs, and reproducible computations on the odd greedy Egyptian fraction problem and Frankl’s union-closed sets conjecture.',
+    languages: ['Lean 4'],
+  },
   {
     date: '2026-12',
     name: 'Gradescope Score Hider',
@@ -57,9 +65,11 @@ const github = 'https://github.com/hemdadlani';
       <li>
         <time datetime={date}>{month.format(new Date(date))}</time>
         <h2>
-          <a href={github + '/' + repo}>{name}&nbsp;<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+          <a href={github + '/' + repo} aria-label={name + ' on GitHub'}>{name}&nbsp;<GitHubIcon /></a>
         </h2>
-        <p>{description}</p>
+        <p>{description}
+          {repo === 'CSMMath690Projects' && <a class="block w-fit mt-2" href="/projects/modeling/">Try the simulations →</a>}
+        </p>
         <small>{languages.join(' · ')}</small>
       </li>
     ))}
@@ -104,8 +114,8 @@ const github = 'https://github.com/hemdadlani';
   time { font-variant-numeric: tabular-nums; }
   h2 { font-size: 24px; letter-spacing: -.02em; }
   h2 a { color: var(--ink); text-decoration: none; }
-  h2 a:hover, svg { color: var(--blue); }
-  h2 svg { vertical-align: baseline; }
+  h2 a:hover, h2 a:hover :global(.github-icon) { color: var(--purple); }
+  h2 :global(.github-icon) { width: 16px; height: 16px; vertical-align: baseline; color: var(--blue); }
   p { grid-column: 2 / -1; }
   small { grid-area: 1 / 3; text-align: right; }
   @media (max-width: 700px) {

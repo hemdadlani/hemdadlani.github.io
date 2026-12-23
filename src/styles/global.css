@@ -11,14 +11,19 @@
 @media(prefers-color-scheme:dark){ :root:not([data-theme=light]) {color-scheme:dark} }
 :root[data-theme=dark]{color-scheme:dark}
 body {
+  min-height:100dvh;
+  display:flex;
+  flex-direction:column;
   --paper:light-dark(#faf9f5,#10151f);
   --ink:light-dark(#171e2c,#f3f2ec);
   --blue:light-dark(#2258bc,#8cb5ff);
+  --purple:light-dark(#7135d4,#bb96ff);
   --muted:light-dark(#505969,#b6bfce);
   --line:light-dark(#dcdcd6,#313947);
   background:var(--paper); color:var(--ink);
   font: 15px/1.6 'Inter Variable',sans-serif;
 }
+::selection { background:var(--purple); color:var(--paper); }
 header,nav { display:flex; align-items:center; }
 header {
   justify-content:space-between;
@@ -34,22 +39,24 @@ nav a[aria-current] { color:var(--blue); }
   position:absolute;
   inset:auto 0 -2px;
   height:2px;
-  background:currentColor;
+  background:var(--blue);
 }
 .utilities { display:flex; margin-right:-13px; color:var(--ink); }
 .utilities button { padding:13px; cursor:pointer; }
 .utilities button:hover { color:var(--blue); }
 #theme:disabled { visibility:hidden; }
 svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
-main,footer { width:min(89%,710px); margin:auto; }
+.page-body { flex:1; display:flex; flex-direction:column; }
+main,footer { width:min(89%,710px); margin-inline:auto; }
+footer { margin-top:auto; }
 main { padding:clamp(48px,6vw,82px) 0; }
 h1,h2 { line-height:1.15; letter-spacing:-.035em; font-weight:500; }
 h1 { font-size:clamp(36px,5vw,46px); }
 h2 { font-size:27px; }
 h3 { font-size:17px; font-weight:550; letter-spacing:-.02em; }
-a:hover,#theme:hover,main a { color:var(--blue); }
+#theme:hover,main a { color:var(--blue); }
 main a { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
-main a:hover { color:var(--ink); }
+header a:hover,main a:hover { color:var(--purple); }
 main a svg { display:inline-block; width:14px; height:14px; margin-left:3px; }
 .bio p { font-size:clamp(20px,2.4vw,23px); line-height:1.55; margin-top:22px; }
 .row,footer { border-top:1px solid var(--line); }
@@ -66,10 +73,9 @@ footer { padding:22px 0; color:var(--muted); font-size:13px; }
 }
 .skip { position:fixed; left:1rem; top:-10rem; background:var(--paper); padding:12px; }
 .skip:focus { top:1rem; z-index:1; }
-:focus-visible { outline:2px solid var(--blue); outline-offset:4px; }
+:focus-visible { outline:2px solid var(--purple); outline-offset:4px; }
 main:focus { outline:none; }
 nav a:focus-visible { outline-offset:-2px; }
-footer a { padding-block:8px; }
 @media(prefers-reduced-motion:no-preference) {
   ::view-transition { pointer-events:none; }
   /* Fade text in place without interpolating different page heights. */

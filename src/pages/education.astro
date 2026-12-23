@@ -1,0 +1,77 @@
+---
+import Site from '../layouts/Site.astro';
+
+const semesters = [
+  {
+    term: 'Fall 2026',
+    courses: [
+      ['ECON 101A', 'Microeconomics (Quantitative)'],
+      ['MATH 104', 'Introduction to Analysis'],
+      ['MATH 113', 'Introduction to Abstract Algebra'],
+      ['STAT 133', 'Concepts in Computing with Data'],
+    ],
+  },
+  {
+    term: 'Spring 2026',
+    courses: [
+      ['DATA C8', 'Foundations of Data Science'],
+      ['MATH 52', 'Calculus II'],
+      ['MATH 110', 'Abstract Linear Algebra'],
+      ['SCANDIN R5B', 'Reading and Composition'],
+    ],
+  },
+  {
+    term: 'Fall 2025',
+    courses: [
+      ['CHEM 1A', 'General Chemistry'],
+      ['HISTORY 124B', 'The Recent United States: The United States from World War II'],
+      ['JAPAN 7A', 'Introduction to Premodern Japanese Literature and Culture'],
+      ['MATH 55', 'Discrete Mathematics'],
+    ],
+  },
+];
+---
+<Site page="Education" description="Hem Dadlani’s majors and coursework by semester at UC Berkeley.">
+  <div class="intro">
+    <h1>Education<span>.</span></h1>
+    <p>University of California, Berkeley</p>
+  </div>
+  <section class="row">
+    <h2>Majors</h2>
+    <ul class="majors">
+      <li>Applied Mathematics</li>
+      <li>Statistics</li>
+    </ul>
+  </section>
+  <section class="row">
+    <h2>Coursework</h2>
+    <div>
+      {semesters.map(({ term, courses }) => (
+        <section class="term">
+          <h3>{term}</h3>
+          <ul>
+            {courses.map(([code, title]) => (
+              <li><span>{code}</span>{title}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</Site>
+<style>
+  .majors { font-size: 17px; }
+  .term + .term { margin-top: 38px; }
+  h3 { margin-bottom: 10px; }
+  .term li {
+    display: grid;
+    grid-template-columns: 8rem 1fr;
+    padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .term span { font: 14px/1.7 ui-monospace, monospace; }
+  @media(max-width: 480px) {
+    .term li { grid-template-columns: 1fr; }
+  }
+</style>
+

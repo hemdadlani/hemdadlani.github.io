@@ -1,0 +1,60 @@
+---
+import '@fontsource-variable/newsreader/index.css';
+import '@fontsource-variable/inter/index.css';
+import '../styles/global.css';
+const icons = {
+  moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
+  sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  arrow:'M5 19 19 5M6 5h13v13'
+};
+const pages = { About: '/', Education: '/education/', Projects: '/projects/' };
+interface Props { page: keyof typeof pages; description: string }
+const { page, description } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{page} · Hem Dadlani</title>
+  <meta name="description" content={description} />
+  <script is:inline>
+    try { document.documentElement.dataset.theme = localStorage.theme || '' } catch {}
+  </script>
+</head>
+<body id="home">
+  <svg class="hidden" aria-hidden="true">{Object.entries(icons).map(([id,d])=><symbol id={id} viewBox="0 0 24 24"><path d={d}/></symbol>)}</svg>
+  <header>
+    <a class="name" href="/">Hem Dadlani</a>
+    <nav aria-label="Main">
+      {Object.entries(pages).map(([label, href]) => (
+        <a href={href} aria-current={page === label ? 'page' : undefined}>{label}</a>
+      ))}
+      <button id="theme" aria-label="Switch color theme"><svg><use href="#moon"/></svg></button>
+    </nav>
+  </header>
+  <main><slot /></main>
+  <footer class="flex justify-between">© {new Date().getFullYear()} Hem Dadlani {page === 'Education' && <a href="#home">Back to top ↑</a>}</footer>
+  <script>
+
+    const theme = document.querySelector('#theme')!;
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    function syncTheme(){
+      const night = getComputedStyle(document.body).colorScheme === 'dark';
+      theme.querySelector('use')!.setAttribute('href', night ? '#sun' : '#moon');
+      return night;
+    }
+    syncTheme();
+    dark.addEventListener('change',syncTheme);
+    theme.addEventListener('click',()=>{
+      const choice = syncTheme() ? 'light' : 'dark';
+      document.documentElement.dataset.theme = choice;
+      syncTheme();
+      try { localStorage.theme = choice } catch {}
+    });
+  </script>
+</body>
+</html>
+
+
+

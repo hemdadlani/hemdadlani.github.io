@@ -51,7 +51,7 @@ const github = 'https://github.com/hemdadlani';
 ---
 <Site page="Projects" description="Software, games, and mathematical modeling projects by Hem Dadlani.">
   <h1>Projects<span>.</span></h1>
-  <ul>
+  <ol aria-label="Project timeline">
     {projects.map(({ date, name, repo, description, languages }) => (
       <li>
         <time datetime={date}>{month.format(new Date(date))}</time>
@@ -62,18 +62,42 @@ const github = 'https://github.com/hemdadlani';
         <small>{languages.join(' · ')}</small>
       </li>
     ))}
-  </ul>
+  </ol>
   <a href={github + '?tab=repositories'}>View all repositories on GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </Site>
 <style>
-  ul { margin: 10px 0 24px; }
+  ol {
+    --axis: 6rem;
+    --marker: 0.7rem;
+    margin: 38px 0;
+  }
   li {
+    position: relative;
     display: grid;
-    grid-template-columns: 15% 1fr auto;
-    gap: 7px 16px;
+    grid-template-columns: var(--axis) 1fr auto;
+    gap: 7px 24px;
     align-items: baseline;
-    padding: 28px 0;
-    border-bottom: 1px solid var(--line);
+  }
+  li:not(:last-child) { padding-bottom: 42px; }
+  li:not(:last-child)::before, li::after {
+    content: '';
+    position: absolute;
+    left: var(--axis);
+    top: var(--marker);
+    transform: translateX(-50%);
+  }
+  li:not(:last-child)::before {
+    width: 1px;
+    height: 100%;
+    background: var(--line);
+  }
+  li::after {
+    width: 8px;
+    height: 8px;
+    margin-top: -4px;
+    border-radius: 50%;
+    background: var(--blue);
+    box-shadow: 0 0 0 4px var(--paper);
   }
   time, small { color: var(--muted); font-size: 13px; }
   time { font-variant-numeric: tabular-nums; }
@@ -83,8 +107,10 @@ const github = 'https://github.com/hemdadlani';
   h2 svg { vertical-align: baseline; }
   p { grid-column: 2 / -1; }
   small { grid-area: 1 / 3; text-align: right; }
-  @media (max-width: 580px) {
-    li { grid-template-columns: 1fr; gap: 7px; padding: 22px 0; }
+  @media (max-width: 700px) {
+    ol { --axis: 5px; --marker: 10px; margin: 28px 0; }
+    li { grid-template-columns: 1fr; gap: 7px; padding-left: 26px; }
+    li:not(:last-child) { padding-bottom: 32px; }
     p, small { grid-area: auto; text-align: left; }
   }
 </style>

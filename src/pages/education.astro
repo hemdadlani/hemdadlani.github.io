@@ -11,6 +11,7 @@ function classUrl(term: string, code: string) {
 const semesters = [
   {
     term: 'Spring 2027',
+    planned: true,
     courses: [
       ['DATA C140', 'Probability for Data Science'],
       ['INTEGBI 38', 'The Animal in You: Evolutionary Traces in the Human Body'],
@@ -50,6 +51,7 @@ const semesters = [
 <Site page="Education" description="Hem Dadlani’s studies at UC Berkeley and the College of San Mateo.">
   <h1>Education<span>.</span></h1>
   <h2>University of California, Berkeley</h2>
+  <p class="dates">Fall 2025 – Present · Expected graduation Spring 2029</p>
   <section class="row">
     <h3>Majors</h3>
     <ul class="majors">
@@ -60,9 +62,9 @@ const semesters = [
   <section class="row">
     <h3>Coursework</h3>
     <div>
-      {semesters.map(({ term, courses }) => (
+      {semesters.map(({ term, courses, planned }) => (
         <section class="term">
-          <h4>{term}</h4>
+          <h4>{term}{planned && <small>Planned</small>}</h4>
           <ul>
             {courses.map(([code, title]) => (
               <li><a href={classUrl(term, code)}>{code}</a>{title}</li>
@@ -73,25 +75,40 @@ const semesters = [
     </div>
   </section>
   <h2>College of San Mateo</h2>
-  <section class="row">
-    <h3>Coursework</h3>
-    <ul class="term">
-      <li><a href="https://catalog.collegeofsanmateo.edu/current/courses/mathematics/math-253.php">MATH 253</a>Calculus with Analytic Geometry III</li>
-      <li><a href="https://catalog.collegeofsanmateo.edu/current/courses/mathematics/math-270.php">MATH 270</a>Linear Algebra</li>
-    </ul>
-  </section>
+  <p class="dates">Fall 2022 – Spring 2025</p>
   <section class="row">
     <h3>Independent study</h3>
     <div>
       <h4>Math 690 with Professor Hasson</h4>
+      <p class="dates mb-3">Spring 2024 – Spring 2025</p>
       <p>I used Python to model planetary motion, simulate lines at a gas pump,
         and trace curves made by rolling circles.</p>
       <a class="inline-block mt-3" href="https://github.com/hemdadlani/CSMMath690Projects">View Math 690 projects on GitHub ↗</a>
     </div>
   </section>
+  <section class="row">
+    <h3>Coursework</h3>
+    <div>
+      <section class="term">
+        <h4>Spring 2023</h4>
+        <ul>
+          <li><a href="https://catalog.collegeofsanmateo.edu/current/courses/mathematics/math-270.php">MATH 270</a>Linear Algebra</li>
+        </ul>
+      </section>
+      <section class="term">
+        <h4>Fall 2022</h4>
+        <ul>
+          <li><a href="https://catalog.collegeofsanmateo.edu/current/courses/mathematics/math-253.php">MATH 253</a>Calculus with Analytic Geometry III</li>
+        </ul>
+      </section>
+    </div>
+  </section>
 </Site>
 <style>
   h2 { margin-top: 48px; font-size: 30px; }
+  .dates, small { font-size: 14px; color: var(--muted); font-weight: 400; }
+  .dates { margin-top: 6px; }
+  small { margin-left: 12px; }
   .row { display: grid; align-items: baseline; margin-top: 22px; padding-top: 22px; gap: 16px; grid-template-columns: 25% 1fr; }
   h3 { color: var(--muted); font-weight: 450; }
   h4 { margin-bottom: 10px; font-size: 17px; font-weight: 550; }

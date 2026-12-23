@@ -2,6 +2,7 @@
 import '@fontsource-variable/newsreader/index.css';
 import '@fontsource-variable/inter/index.css';
 import '../styles/global.css';
+import Lorenz from '../components/Lorenz.astro';
 import { ClientRouter } from 'astro:transitions';
 const icons = {
   moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
@@ -57,6 +58,7 @@ const image = new URL('/share.png', Astro.site);
       <button id="theme" transition:persist="theme-toggle" aria-label="Switch color theme" disabled><svg aria-hidden="true"><use href="#moon"/></svg></button>
     </nav>
   </header>
+  <Lorenz />
   <div class="page-body">
     <main id="content" tabindex="-1"><slot /></main>
     <footer class="flex flex-wrap items-center justify-between gap-4">

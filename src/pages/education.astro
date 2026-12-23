@@ -1,5 +1,6 @@
 ---
 import Site from '../layouts/Site.astro';
+import Heading from '../components/Heading.astro';
 
 // Link to the first lecture listing for each course and semester.
 function classUrl(term: string, code: string) {
@@ -49,7 +50,7 @@ const semesters = [
 ];
 ---
 <Site page="Education" description="Hem Dadlani’s studies at UC Berkeley and the College of San Mateo.">
-  <h1>Education<span>.</span></h1>
+  <Heading>Education</Heading>
   <h2>University of California, Berkeley</h2>
   <p class="dates">Fall 2025 – Present · Expected graduation Spring 2029</p>
   <section class="row">
@@ -62,15 +63,15 @@ const semesters = [
   <section class="row">
     <h3>Coursework</h3>
     <div>
-      {semesters.map(({ term, courses, planned }) => (
-        <section class="term">
-          <h4>{term}{planned && <small>Planned</small>}</h4>
+      {semesters.map(({ term, courses, planned }, index) => (
+        <details class="term" open={index === 0}>
+          <summary>{term}{planned && <small>Planned</small>}</summary>
           <ul>
             {courses.map(([code, title]) => (
               <li><a href={classUrl(term, code)}>{code}</a>{title}</li>
             ))}
           </ul>
-        </section>
+        </details>
       ))}
     </div>
   </section>
@@ -89,18 +90,18 @@ const semesters = [
   <section class="row">
     <h3>Coursework</h3>
     <div>
-      <section class="term">
-        <h4>Spring 2023</h4>
+      <details class="term" open>
+        <summary>Spring 2023</summary>
         <ul>
           <li><a href="https://catalog.collegeofsanmateo.edu/current/courses/mathematics/math-270.php">MATH 270</a>Linear Algebra</li>
         </ul>
-      </section>
-      <section class="term">
-        <h4>Fall 2022</h4>
+      </details>
+      <details class="term">
+        <summary>Fall 2022</summary>
         <ul>
           <li><a href="https://catalog.collegeofsanmateo.edu/current/courses/mathematics/math-253.php">MATH 253</a>Calculus with Analytic Geometry III</li>
         </ul>
-      </section>
+      </details>
     </div>
   </section>
 </Site>
@@ -114,7 +115,43 @@ const semesters = [
   h4 { margin-bottom: 10px; font-size: 17px; font-weight: 550; }
   @media(max-width: 680px) { .row { grid-template-columns: 1fr; } }
   .majors { font-size: 17px; }
-  .term + .term { margin-top: 38px; }
+  .term { position: relative; padding-left: 26px; }
+  .term:not(:last-child) { padding-bottom: 12px; }
+  .term:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 22px;
+    height: 100%;
+    width: 1px;
+    background: var(--line);
+  }
+  summary {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    list-style: none;
+    font-size: 17px;
+    font-weight: 550;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::before {
+    content: '';
+    position: absolute;
+    left: 1px;
+    width: 9px;
+    height: 9px;
+    border: 2px solid var(--blue);
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: 0 0 0 4px var(--paper);
+  }
+  .term[open] summary::before { background: var(--blue); }
+  summary::after { content: '+'; margin-left: auto; font-size: 20px; font-weight: 400; color: var(--blue); }
+  .term[open] summary::after { content: '−'; }
+  summary:hover { color: var(--blue); }
+  .term ul { padding-block: 4px 10px; }
   .term li {
     display: grid;
     grid-template-columns: 8rem 1fr;

@@ -1,5 +1,6 @@
 ---
 import Site from '../layouts/Site.astro';
+import Heading from '../components/Heading.astro';
 
 // Project dates, newest first.
 const projects = [
@@ -7,7 +8,7 @@ const projects = [
     date: '2026-12',
     name: 'Gradescope Score Hider',
     repo: 'Gradescope-Score-Hider',
-    description: 'Read feedback before seeing your grade. This Chrome extension lets you reveal scores one at a time on Gradescope, Pensieve, and CalCentral.',
+    description: 'Read feedback before seeing your grade. This Chrome extension lets you reveal scores one at a time on Gradescope, Pensive, and CalCentral.',
     languages: ['JavaScript', 'CSS', 'HTML'],
   },
   {
@@ -50,7 +51,7 @@ const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric'
 const github = 'https://github.com/hemdadlani';
 ---
 <Site page="Projects" description="Software, games, and mathematical modeling projects by Hem Dadlani.">
-  <h1>Projects<span>.</span></h1>
+  <Heading>Projects</Heading>
   <ol aria-label="Project timeline">
     {projects.map(({ date, name, repo, description, languages }) => (
       <li>

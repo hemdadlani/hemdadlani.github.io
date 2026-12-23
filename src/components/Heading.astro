@@ -1,0 +1,18 @@
+<h1><slot /><button class="period" aria-label="Open Lorenz attractor" aria-haspopup="dialog" aria-controls="lorenz">.</button></h1>
+<style>
+  .period {
+    position: relative;
+    color: var(--blue);
+    cursor: pointer;
+    user-select: none;
+    font: inherit;
+    letter-spacing: inherit;
+  }
+  .period::after { content: ''; position: absolute; inset: 0 -14px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .period { transition: transform 180ms; transform-origin: center 75%; }
+    @media (hover: hover) {
+      .period:hover { transform: scale(1.45); }
+    }
+  }
+</style>

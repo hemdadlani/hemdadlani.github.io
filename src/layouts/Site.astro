@@ -8,10 +8,10 @@ const icons = {
   sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
   arrow:'M5 19 19 5M6 5h13v13'
 };
-const pages = { About: '/', Education: '/education/', Projects: '/projects/' };
-interface Props { page: keyof typeof pages | '404'; description: string }
+const pages = { About: '/about/', Education: '/education/', Projects: '/projects/' };
+interface Props { page: keyof typeof pages | 'Home' | '404'; description: string }
 const { page, description } = Astro.props;
-const title = page === '404' ? 'Page not found · Hem Dadlani' : page + ' · Hem Dadlani';
+const title = page === 'Home' ? 'Hem Dadlani' : page === '404' ? 'Page not found · Hem Dadlani' : page + ' · Hem Dadlani';
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const image = new URL('/share.png', Astro.site);
 ---
@@ -46,7 +46,7 @@ const image = new URL('/share.png', Astro.site);
   <a href="#content" class="skip">Skip to content</a>
   <svg class="hidden" aria-hidden="true">{Object.entries(icons).map(([id,d])=><symbol id={id} viewBox="0 0 24 24"><path d={d}/></symbol>)}</svg>
   <header>
-    <a class="name" href="/">Hem Dadlani</a>
+    <a class="name" href="/" aria-current={page === 'Home' ? 'page' : undefined}>Hem Dadlani</a>
     <nav aria-label="Main">
       {Object.entries(pages).map(([label, href]) => (
         <a href={href} aria-current={page === label ? 'page' : undefined}>
@@ -67,7 +67,15 @@ const image = new URL('/share.png', Astro.site);
     </footer>
   </div>
   <script>
-
+    // Re-selecting the current page should only return to the top.
+    document.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element && event.target.closest('header a');
+      if (link instanceof HTMLAnchorElement && link.href === location.href) {
+        event.preventDefault();
+        window.scrollTo(0, 0);
+      }
+    }, { capture: true });
     document.addEventListener('astro:before-swap', (event) => {
       event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme ?? '';
     });

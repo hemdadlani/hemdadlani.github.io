@@ -1,41 +1,48 @@
 ---
 import Site from '../layouts/Site.astro';
 
+// Link to the first lecture listing for each course and semester.
+function classUrl(term: string, code: string) {
+  const [season, year] = term.split(' ');
+  const slug = [year, season, ...code.split(' ')].join('-').toLowerCase();
+  return 'https://classes.berkeley.edu/content/' + slug + '-001-lec-001';
+}
+
 const semesters = [
   {
     term: 'Spring 2027',
     courses: [
-      ['DATA C140', 'Probability for Data Science', '1480152'],
-      ['INTEGBI 38', 'The Animal in You: Evolutionary Traces in the Human Body', '1658331'],
-      ['MATH 143', 'Elementary Algebraic Geometry', '1145401'],
-      ['MATH H185', 'Honors Introduction to Complex Analysis', '1147311'],
+      ['DATA C140', 'Probability for Data Science'],
+      ['INTEGBI 38', 'The Animal in You: Evolutionary Traces in the Human Body'],
+      ['MATH 143', 'Elementary Algebraic Geometry'],
+      ['MATH H185', 'Honors Introduction to Complex Analysis'],
     ],
   },
   {
     term: 'Fall 2026',
     courses: [
-      ['ECON 101A', 'Microeconomics (Quantitative)', '1051711'],
-      ['MATH 104', 'Introduction to Analysis', '1145091'],
-      ['MATH 113', 'Introduction to Abstract Algebra', '1145141'],
-      ['STAT 133', 'Concepts in Computing with Data', '1220221'],
+      ['ECON 101A', 'Microeconomics (Quantitative)'],
+      ['MATH 104', 'Introduction to Analysis'],
+      ['MATH 113', 'Introduction to Abstract Algebra'],
+      ['STAT 133', 'Concepts in Computing with Data'],
     ],
   },
   {
     term: 'Spring 2026',
     courses: [
-      ['DATA C8', 'Foundations of Data Science', '1245674'],
-      ['MATH 52', 'Calculus II', '1145002'],
-      ['MATH 110', 'Abstract Linear Algebra', '1145111'],
-      ['SCANDIN R5B', 'Reading and Composition', '1208431'],
+      ['DATA C8', 'Foundations of Data Science'],
+      ['MATH 52', 'Calculus II'],
+      ['MATH 110', 'Abstract Linear Algebra'],
+      ['SCANDIN R5B', 'Reading and Composition'],
     ],
   },
   {
     term: 'Fall 2025',
     courses: [
-      ['CHEM 1A', 'General Chemistry', '1028901'],
-      ['HISTORY 124B', 'The Recent United States: The United States from World War II', '1098471'],
-      ['JAPAN 7A', 'Introduction to Premodern Japanese Literature and Culture', '1116281'],
-      ['MATH 55', 'Discrete Mathematics', '1147081'],
+      ['CHEM 1A', 'General Chemistry'],
+      ['HISTORY 124B', 'The Recent United States: The United States from World War II'],
+      ['JAPAN 7A', 'Introduction to Premodern Japanese Literature and Culture'],
+      ['MATH 55', 'Discrete Mathematics'],
     ],
   },
 ];
@@ -57,8 +64,8 @@ const semesters = [
         <section class="term">
           <h4>{term}</h4>
           <ul>
-            {courses.map(([code, title, id]) => (
-              <li><a href={`https://undergraduate.catalog.berkeley.edu/courses/${id}`}>{code}</a>{title}</li>
+            {courses.map(([code, title]) => (
+              <li><a href={classUrl(term, code)}>{code}</a>{title}</li>
             ))}
           </ul>
         </section>
@@ -66,6 +73,13 @@ const semesters = [
     </div>
   </section>
   <h2>College of San Mateo</h2>
+  <section class="row">
+    <h3>Coursework</h3>
+    <ul class="term">
+      <li><a href="https://catalog.collegeofsanmateo.edu/current/courses/mathematics/math-253.php">MATH 253</a>Calculus with Analytic Geometry III</li>
+      <li><a href="https://catalog.collegeofsanmateo.edu/current/courses/mathematics/math-270.php">MATH 270</a>Linear Algebra</li>
+    </ul>
+  </section>
   <section class="row">
     <h3>Independent study</h3>
     <div>

@@ -5,73 +5,84 @@ const semesters = [
   {
     term: 'Fall 2026',
     courses: [
-      ['ECON 101A', 'Microeconomics (Quantitative)'],
-      ['MATH 104', 'Introduction to Analysis'],
-      ['MATH 113', 'Introduction to Abstract Algebra'],
-      ['STAT 133', 'Concepts in Computing with Data'],
+      ['ECON 101A', 'Microeconomics (Quantitative)', '1051711'],
+      ['MATH 104', 'Introduction to Analysis', '1145091'],
+      ['MATH 113', 'Introduction to Abstract Algebra', '1145141'],
+      ['STAT 133', 'Concepts in Computing with Data', '1220221'],
     ],
   },
   {
     term: 'Spring 2026',
     courses: [
-      ['DATA C8', 'Foundations of Data Science'],
-      ['MATH 52', 'Calculus II'],
-      ['MATH 110', 'Abstract Linear Algebra'],
-      ['SCANDIN R5B', 'Reading and Composition'],
+      ['DATA C8', 'Foundations of Data Science', '1245674'],
+      ['MATH 52', 'Calculus II', '1145002'],
+      ['MATH 110', 'Abstract Linear Algebra', '1145111'],
+      ['SCANDIN R5B', 'Reading and Composition', '1208431'],
     ],
   },
   {
     term: 'Fall 2025',
     courses: [
-      ['CHEM 1A', 'General Chemistry'],
-      ['HISTORY 124B', 'The Recent United States: The United States from World War II'],
-      ['JAPAN 7A', 'Introduction to Premodern Japanese Literature and Culture'],
-      ['MATH 55', 'Discrete Mathematics'],
+      ['CHEM 1A', 'General Chemistry', '1028901'],
+      ['HISTORY 124B', 'The Recent United States: The United States from World War II', '1098471'],
+      ['JAPAN 7A', 'Introduction to Premodern Japanese Literature and Culture', '1116281'],
+      ['MATH 55', 'Discrete Mathematics', '1147081'],
     ],
   },
 ];
 ---
-<Site page="Education" description="Hem Dadlani’s majors and coursework by semester at UC Berkeley.">
-  <div class="intro">
-    <h1>Education<span>.</span></h1>
-    <p>University of California, Berkeley</p>
-  </div>
+<Site page="Education" description="Hem Dadlani’s studies at UC Berkeley and the College of San Mateo.">
+  <h1>Education<span>.</span></h1>
+  <h2>University of California, Berkeley</h2>
   <section class="row">
-    <h2>Majors</h2>
+    <h3>Majors</h3>
     <ul class="majors">
       <li>Applied Mathematics</li>
       <li>Statistics</li>
     </ul>
   </section>
   <section class="row">
-    <h2>Coursework</h2>
+    <h3>Coursework</h3>
     <div>
       {semesters.map(({ term, courses }) => (
         <section class="term">
-          <h3>{term}</h3>
+          <h4>{term}</h4>
           <ul>
-            {courses.map(([code, title]) => (
-              <li><span>{code}</span>{title}</li>
+            {courses.map(([code, title, id]) => (
+              <li><a href={`https://undergraduate.catalog.berkeley.edu/courses/${id}`}>{code}</a>{title}</li>
             ))}
           </ul>
         </section>
       ))}
     </div>
   </section>
+  <h2>College of San Mateo</h2>
+  <section class="row">
+    <h3>Independent study</h3>
+    <div>
+      <h4>Math 690 with Professor Hasson</h4>
+      <p>I used Python to model planetary motion, simulate lines at a gas pump,
+        and trace curves made by rolling circles.</p>
+      <a class="inline-block mt-3" href="https://github.com/hemdadlani/CSMMath690Projects">View Math 690 projects on GitHub ↗</a>
+    </div>
+  </section>
 </Site>
 <style>
+  h2 { margin-top: 48px; font-size: 30px; }
+  .row { display: grid; align-items: baseline; margin-top: 22px; padding-top: 22px; gap: 16px; grid-template-columns: 25% 1fr; }
+  h3 { color: var(--muted); font-weight: 450; }
+  h4 { margin-bottom: 10px; font-size: 17px; font-weight: 550; }
+  @media(max-width: 680px) { .row { grid-template-columns: 1fr; } }
   .majors { font-size: 17px; }
   .term + .term { margin-top: 38px; }
-  h3 { margin-bottom: 10px; }
   .term li {
     display: grid;
     grid-template-columns: 8rem 1fr;
     padding: 10px 0;
     border-top: 1px solid var(--line);
   }
-  .term span { font: 14px/1.7 ui-monospace, monospace; }
+  .term a { font: 14px/1.7 ui-monospace, monospace; justify-self: start; }
   @media(max-width: 480px) {
     .term li { grid-template-columns: 1fr; }
   }
 </style>
-

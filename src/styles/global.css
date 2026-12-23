@@ -23,7 +23,7 @@ header {
 nav { gap:clamp(18px,3vw,36px); font-size:14px; color:var(--muted); }
 nav a { padding:24px 0; border-bottom:2px solid transparent; }
 nav a[aria-current] { color:var(--blue); border-color:currentColor; }
-#theme { padding:10px 0 10px 4px; cursor:pointer; color:var(--ink); }
+#theme { padding:13px; margin-right:-13px; cursor:pointer; color:var(--ink); }
 svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 main,footer { width:min(89%,710px); margin:auto; }
 main { padding:clamp(48px,6vw,82px) 0; }
@@ -31,21 +31,27 @@ h1,h2 { line-height:1.15; letter-spacing:-.035em; font-weight:500; }
 h1 { font-size:clamp(36px,5vw,46px); }
 h2 { font-size:27px; }
 h3 { font-size:17px; font-weight:550; letter-spacing:-.02em; }
-span,a:hover,button:hover,main a { color:var(--blue); }
+h1 span,a:hover,#theme:hover,main a { color:var(--blue); }
 main a { text-decoration:underline; text-underline-offset:4px; text-decoration-thickness:1px; }
 main a:hover { color:var(--ink); }
 main a svg { display:inline-block; width:14px; height:14px; margin-left:3px; }
 .bio p { font-size:clamp(20px,2.4vw,23px); line-height:1.55; margin-top:22px; }
-.intro p { font-size:18px; color:var(--muted); margin-top:10px; }
 .row,footer { border-top:1px solid var(--line); }
-.row { display:grid; grid-template-columns:28% 1fr; align-items:baseline; margin-top:34px; padding-top:34px; }
 footer { padding:22px 0; color:var(--muted); font-size:13px; }
-@media(max-width:680px){
-  .row { grid-template-columns:1fr; gap:16px; }
-}
 @media(max-width:520px){
   header { flex-wrap:wrap; padding:18px 5.5% 0; }
-  nav { width:100%; justify-content:space-between; }
+  nav { gap:8px; width:100%; justify-content:space-between; }
   nav a { padding:12px 0; }
 }
-@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+.skip { position:absolute; left:1rem; top:-10rem; background:var(--paper); padding:12px; }
+.skip:focus { top:1rem; z-index:1; }
+:focus-visible { outline:2px solid var(--blue); outline-offset:4px; }
+main:focus { outline:none; }
+nav a:focus-visible { outline-offset:-2px; }
+footer a { padding-block:8px; }
+@media(prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto; }
+  ::view-transition-group(root) { animation-duration:160ms; }
+  body { transition:background-color 180ms, color 180ms; }
+  a,button { transition:color 140ms, border-color 140ms; }
+}

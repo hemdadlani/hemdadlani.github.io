@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <style>
+    path { fill: #171e2c; }
+    circle { fill: #2258bc; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #faf9f5; }
+      circle { fill: #8cb5ff; }
+    }
+  </style>
+  <path d="M1 5 9 3v11q3-4 7-4 6 0 6 7v8l2 1v2H14v-2l3-1v-8q0-4-3-4-3 0-5 4v8l3 1v2H1v-2l3-1V7L1 6Z"/>
+  <circle cx="28" cy="25" r="3"/>
+</svg>

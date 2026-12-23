@@ -1,11 +1,90 @@
 ---
 import Site from '../layouts/Site.astro';
+
+// GitHub repository creation months, newest first.
+const projects = [
+  {
+    date: '2026-12',
+    name: 'Gradescope Score Hider',
+    repo: 'Gradescope-Score-Hider',
+    description: 'Read feedback before seeing your grade. This Chrome extension lets you reveal scores one at a time on Gradescope, Pensieve, and CalCentral.',
+    languages: ['JavaScript', 'CSS', 'HTML'],
+  },
+  {
+    date: '2026-11',
+    name: 'LaTeX Dollar Pair',
+    repo: 'LatexDollarPair',
+    description: 'A VS Code extension that pairs dollar signs as you type and wraps selected text in LaTeX math delimiters.',
+    languages: ['JavaScript'],
+  },
+  {
+    date: '2026-09',
+    name: 'HoverText',
+    repo: 'HoverText',
+    description: 'A macOS menu bar scratchpad for saving text and images without leaving the app you’re using.',
+    languages: ['Swift'],
+  },
+  {
+    date: '2026-07',
+    name: 'Berkeley Section Monitor',
+    repo: 'Berkeley-Section-Monitor',
+    description: 'A desktop app that tracks open seats in UC Berkeley discussion sections and sends alerts by email or Discord.',
+    languages: ['Python', 'JavaScript', 'CSS', 'HTML'],
+  },
+  {
+    date: '2025-11',
+    name: 'Boba Shop Simulator',
+    repo: 'GIQBobaGame',
+    description: 'A turn-based game about growing a boba stand into a shop. Set the menu, hire staff, and stock ingredients before customers arrive.',
+    languages: ['Python'],
+  },
+  {
+    date: '2025-02',
+    name: 'Mathematical Modeling & Simulation',
+    repo: 'CSMMath690Projects',
+    description: 'For Math 690, an independent study with Professor Hasson at the College of San Mateo, I modeled planetary orbits, queues at a gas pump, and curves traced by rolling circles.',
+    languages: ['Python'],
+  },
+];
+const month = new Intl.DateTimeFormat('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const github = 'https://github.com/hemdadlani';
 ---
-<Site page="Projects" description="Explore Hem Dadlani’s projects on GitHub.">
-  <div class="intro">
-    <h1>Projects<span>.</span></h1>
-    <a class="github inline-flex items-center gap-2 mt-7" href="https://github.com/hemdadlani?tab=repositories">
-      View projects on GitHub <svg><use href="#arrow"/></svg>
-    </a>
-  </div>
+<Site page="Projects" description="Software, games, and mathematical modeling projects by Hem Dadlani.">
+  <h1>Projects<span>.</span></h1>
+  <ul>
+    {projects.map(({ date, name, repo, description, languages }) => (
+      <li>
+        <time datetime={date}>{month.format(new Date(date))}</time>
+        <h2>
+          <a href={github + '/' + repo}>{name}&nbsp;<svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </h2>
+        <p>{description}</p>
+        <small>{languages.join(' · ')}</small>
+      </li>
+    ))}
+  </ul>
+  <a href={github + '?tab=repositories'}>View all repositories on GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </Site>
+<style>
+  ul { margin: 10px 0 24px; }
+  li {
+    display: grid;
+    grid-template-columns: 15% 1fr auto;
+    gap: 7px 16px;
+    align-items: baseline;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  time, small { color: var(--muted); font-size: 13px; }
+  time { font-variant-numeric: tabular-nums; }
+  h2 { font-size: 24px; letter-spacing: -.02em; }
+  h2 a { color: var(--ink); text-decoration: none; }
+  h2 a:hover, svg { color: var(--blue); }
+  h2 svg { vertical-align: baseline; }
+  p { grid-column: 2 / -1; }
+  small { grid-area: 1 / 3; text-align: right; }
+  @media (max-width: 580px) {
+    li { grid-template-columns: 1fr; gap: 7px; padding: 22px 0; }
+    p, small { grid-area: auto; text-align: left; }
+  }
+</style>

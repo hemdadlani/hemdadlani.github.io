@@ -2,6 +2,7 @@
 import '@fontsource-variable/newsreader/index.css';
 import '@fontsource-variable/inter/index.css';
 import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
 const icons = {
   moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
   sun:'M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
@@ -18,7 +19,8 @@ const image = new URL('/share.png', Astro.site);
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" transition:persist="site-icon" />
+  <ClientRouter fallback="swap" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   {page === '404' ? <meta name="robots" content="noindex" /> : (
@@ -47,20 +49,28 @@ const image = new URL('/share.png', Astro.site);
     <a class="name" href="/">Hem Dadlani</a>
     <nav aria-label="Main">
       {Object.entries(pages).map(([label, href]) => (
-        <a href={href} aria-current={page === label ? 'page' : undefined}>{label}</a>
+        <a href={href} aria-current={page === label ? 'page' : undefined}>
+          {label}
+          {page === label && <span class="nav-indicator" aria-hidden="true"></span>}
+        </a>
       ))}
-      <button id="theme" aria-label="Switch color theme" hidden><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      <button id="theme" transition:persist="theme-toggle" aria-label="Switch color theme" disabled><svg aria-hidden="true"><use href="#moon"/></svg></button>
     </nav>
   </header>
-  <main id="content" tabindex="-1"><slot /></main>
-  <footer class="flex flex-wrap items-center justify-between gap-4">
-    <div>© {new Date().getFullYear()} Hem Dadlani</div>
-    <a class="inline-flex items-center gap-1" href="https://github.com/hemdadlani">
-      GitHub<svg class="size-3" aria-hidden="true"><use href="#arrow"/></svg>
-    </a>
-  </footer>
+  <div class="page-body">
+    <main id="content" tabindex="-1"><slot /></main>
+    <footer class="flex flex-wrap items-center justify-between gap-4">
+      <div>© {new Date().getFullYear()} Hem Dadlani</div>
+      <a class="inline-flex items-center gap-1" href="https://github.com/hemdadlani">
+        GitHub<svg class="size-3" aria-hidden="true"><use href="#arrow"/></svg>
+      </a>
+    </footer>
+  </div>
   <script>
 
+    document.addEventListener('astro:before-swap', (event) => {
+      event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme ?? '';
+    });
     const theme = document.querySelector('#theme')!;
     const dark = matchMedia('(prefers-color-scheme: dark)');
     function syncTheme(){
@@ -70,7 +80,7 @@ const image = new URL('/share.png', Astro.site);
       return night;
     }
     syncTheme();
-    theme.removeAttribute('hidden');
+    theme.removeAttribute('disabled');
     dark.addEventListener('change',syncTheme);
     theme.addEventListener('click',()=>{
       const choice = syncTheme() ? 'light' : 'dark';

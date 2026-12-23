@@ -1,0 +1,146 @@
+---
+interface Props { pages: Record<string, string> }
+const groups = {
+  Pages: { Home: '/', ...Astro.props.pages, Uses: '/uses/' },
+  Actions: { 'Toggle theme': 'theme', 'Open Lorenz attractor': 'lorenz' },
+  External: { GitHub: 'https://github.com/hemdadlani' },
+};
+---
+<command-palette>
+  <dialog id="palette" aria-label="Command palette">
+    <div class="search">
+      <input autofocus role="combobox" aria-expanded="true" aria-controls="results"
+        aria-label="Search pages and actions" aria-autocomplete="list" autocomplete="off"
+        spellcheck="false" placeholder="Find a page or action…" enterkeyhint="go" />
+      <button aria-label="Close command palette">Esc</button>
+    </div>
+    <div id="results" role="listbox" aria-label="Commands">
+      {Object.entries(groups).map(([group, entries]) => (
+        <div role="group" aria-label={group}>
+          <div class="label" aria-hidden="true">{group}</div>
+          {Object.entries(entries).map(([label, action], index) => (
+            <div role="option" id={`cmd-${group}-${index}`} data-action={action} aria-selected="false">
+              {label}<span aria-hidden="true">{group === 'External' ? '↗' : '↵'}</span>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+    <p role="status" hidden>No matching commands</p>
+  </dialog>
+</command-palette>
+
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  class CommandPalette extends HTMLElement {
+    private controller?: AbortController;
+    disconnectedCallback() { this.controller?.abort(); }
+    connectedCallback() {
+      this.controller = new AbortController();
+      const { signal } = this.controller;
+      const dialog = this.querySelector('dialog')!;
+      const input = this.querySelector('input')!;
+      const options = [...this.querySelectorAll<HTMLElement>('[role=option]')];
+      let matches = options;
+      let selected = 0;
+
+      function select(index: number) {
+        selected = index;
+        for (const item of options) item.ariaSelected = String(item === matches[index]);
+        const item = matches[index];
+        if (item) {
+          input.setAttribute('aria-activedescendant', item.id);
+          item.scrollIntoView({ block: 'nearest' });
+        } else input.removeAttribute('aria-activedescendant');
+      }
+      function filter() {
+        const query = input.value.trim().toLowerCase();
+        matches = options.filter(item => {
+          item.hidden = !item.textContent.toLowerCase().includes(query);
+          return !item.hidden;
+        });
+        dialog.querySelectorAll<HTMLElement>('[role=group]').forEach(group => {
+          group.hidden = !group.querySelector('[role=option]:not([hidden])');
+        });
+        dialog.querySelector('p')!.hidden = !!matches.length;
+        select(0);
+        dialog.querySelector('#results')!.scrollTop = 0;
+      }
+      function toggle() {
+        if (dialog.open) return dialog.close();
+        if (document.querySelector('dialog[open]')) return;
+        input.value = '';
+        dialog.showModal();
+        filter();
+      }
+      function run(item?: HTMLElement) {
+        const action = item?.dataset.action;
+        if (!action) return;
+        dialog.close();
+        if (action === 'theme') document.querySelector<HTMLButtonElement>('#theme')!.click();
+        else if (action === 'lorenz') document.querySelector<HTMLButtonElement>('[aria-controls="lorenz"]')!.click();
+        else if (action.startsWith('https:')) location.assign(action);
+        else if (location.pathname === action) window.scrollTo(0, 0);
+        else void navigate(action);
+      }
+      document.querySelector('#commands')!.addEventListener('click', toggle, { signal });
+      document.addEventListener('keydown', event => {
+        if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 'k') return;
+        event.preventDefault();
+        if (!event.repeat) toggle();
+      }, { signal });
+      input.addEventListener('input', filter, { signal });
+      input.addEventListener('keydown', event => {
+        if (event.isComposing || !matches.length) return;
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          run(matches[selected]);
+        }
+        else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          select((selected + (event.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length);
+        }
+      }, { signal });
+      dialog.querySelector('button')!.addEventListener('click', () => dialog.close(), { signal });
+      dialog.addEventListener('click', event => {
+        if (!(event.target instanceof Element)) return;
+        const item = event.target.closest<HTMLElement>('[role=option]');
+        if (item) run(item);
+        else if (event.target === dialog) {
+          const rect = dialog.getBoundingClientRect();
+          if (event.clientX < rect.left || event.clientX > rect.right ||
+              event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+        }
+      }, { signal });
+    }
+  }
+  customElements.define('command-palette', CommandPalette);
+</script>
+
+<style>
+  :global(html:has(#palette[open])) { overflow: hidden; }
+  dialog {
+    margin: min(12dvh, 100px) auto 0;
+    width: min(92vw, 500px);
+    max-height: 82dvh;
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: 0 18px 70px #0003;
+  }
+  dialog[open] { display: flex; flex-direction: column; }
+  dialog::backdrop { background: rgb(5 10 20 / 46%); }
+  .search { display: flex; padding: 12px 16px; gap: 8px; border-bottom: 1px solid var(--line); }
+  input { min-width: 0; flex: 1; font-size: 16px; outline: none; }
+  input::placeholder, button, .label, p { color: var(--muted); }
+  button { cursor: pointer; font-size: 12px; border: 1px solid var(--line); border-radius: 5px; padding: 4px 9px; }
+  #results { padding: 0 8px 8px; overflow-y: auto; overscroll-behavior: contain; }
+  .label { padding: 14px 12px 4px; font-size: 12px; font-weight: 550; }
+  [role=option]:not([hidden]) { display: flex; justify-content: space-between; cursor: pointer; padding: 9px 12px; border-radius: 7px; }
+  [aria-selected=true] { color: var(--blue); background: color-mix(in srgb, var(--blue) 10%, transparent); }
+  [role=option]:hover { color: var(--blue); }
+  [aria-selected=false] span { visibility: hidden; }
+  p { padding: 18px; text-align: center; }
+</style>

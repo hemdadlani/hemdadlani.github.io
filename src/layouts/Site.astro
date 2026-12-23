@@ -1,8 +1,11 @@
 ---
 import '@fontsource-variable/newsreader/index.css';
 import '@fontsource-variable/inter/index.css';
+import headingFont from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
+import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import Lorenz from '../components/Lorenz.astro';
+import Palette from '../components/Palette.astro';
 import { ClientRouter } from 'astro:transitions';
 const icons = {
   moon:'M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z',
@@ -10,7 +13,7 @@ const icons = {
   arrow:'M5 19 19 5M6 5h13v13'
 };
 const pages = { About: '/about/', Education: '/education/', Projects: '/projects/' };
-interface Props { page: keyof typeof pages | 'Home' | '404'; description: string }
+interface Props { page: keyof typeof pages | 'Home' | 'Uses' | '404'; description: string }
 const { page, description } = Astro.props;
 const title = page === 'Home' ? 'Hem Dadlani' : page === '404' ? 'Page not found · Hem Dadlani' : page + ' · Hem Dadlani';
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -20,6 +23,8 @@ const image = new URL('/share.png', Astro.site);
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <link rel="preload" href={headingFont} as="font" type="font/woff2" crossorigin="anonymous" />
+  <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin="anonymous" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" transition:persist="site-icon" />
   <ClientRouter fallback="swap" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -28,10 +33,12 @@ const image = new URL('/share.png', Astro.site);
     <>
       <link rel="canonical" href={canonical} />
       <meta property="og:type" content="website" />
+      <meta property="og:site_name" content="Hem Dadlani" />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:url" content={canonical.href} />
       <meta property="og:image" content={image.href} />
+      <meta property="og:image:type" content="image/png" />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta property="og:image:alt" content="Hem Dadlani · Applied Mathematics & Statistics at UC Berkeley" />
@@ -55,9 +62,15 @@ const image = new URL('/share.png', Astro.site);
           {page === label && <span class="nav-indicator" aria-hidden="true"></span>}
         </a>
       ))}
-      <button id="theme" transition:persist="theme-toggle" aria-label="Switch color theme" disabled><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      <div class="utilities">
+        <button id="commands" aria-label="Open command palette" aria-haspopup="dialog" aria-controls="palette" aria-keyshortcuts="Control+k Meta+k" title="Search pages and actions (Ctrl/⌘ K)">
+          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+        </button>
+        <button id="theme" transition:persist="theme-toggle" aria-label="Switch color theme" disabled><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      </div>
     </nav>
   </header>
+  <Palette pages={pages} />
   <Lorenz />
   <div class="page-body">
     <main id="content" tabindex="-1"><slot /></main>

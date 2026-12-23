@@ -1,0 +1,63 @@
+---
+import Site from '../layouts/Site.astro';
+import Heading from '../components/Heading.astro';
+
+const setup = {
+  Computers: [
+    ['Processor', 'AMD Ryzen 5 5600X'],
+    ['Graphics', 'NVIDIA GeForce RTX 3070'],
+    ['Memory', '32 GB'],
+    ['Laptop', '16-inch MacBook Pro'],
+  ],
+  Peripherals: [
+    ['Keyboard', 'HyperX Alloy Origins 65'],
+    ['Mouse', 'X3 SUPERSTRIKE'],
+  ],
+  Audio: [
+    ['Headphones', 'beyerdynamic DT 770 PRO X'],
+    ['IEMs', 'SIMGOT EW300'],
+    ['DAC/amp', 'JCALLY JM6 Pro'],
+  ],
+  Software: [
+    ['Code editor', 'Visual Studio Code'],
+    ['Note-taking', 'Notability'],
+    ['Music', 'Apple Music'],
+  ],
+};
+---
+<Site page="Uses" description="Hem Dadlani’s desktop PC, laptop, peripherals, audio gear, and everyday software.">
+  <Heading>Uses</Heading>
+  <p>The hardware and software I use day to day.</p>
+  {Object.entries(setup).map(([title, items]) => (
+    <section>
+      <h2>{title}</h2>
+      <dl>
+        {items.map(([label, value]) => (
+          <div class="row">
+            <dt>{label}</dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  ))}
+  <a class="inline-block mt-10" href="/about/">← Back to About</a>
+</Site>
+
+<style>
+  p { margin-top: 12px; color: var(--muted); }
+  section { margin-top: 40px; }
+  dl { margin-top: 14px; }
+  .row {
+    display: grid;
+    grid-template-columns: clamp(6rem, 28%, 12rem) 1fr;
+    gap: 1rem;
+    padding: 12px 0;
+  }
+  dt { color: var(--muted); }
+  dd { text-wrap: pretty; }
+  @media (max-width: 380px) {
+    .row { grid-template-columns: 1fr; gap: 2px; }
+    dt { font-size: 13px; }
+  }
+</style>

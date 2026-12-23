@@ -11,7 +11,7 @@ const parameters = [
     <form method="dialog"><button autofocus aria-label="Close visualization">Close ×</button></form>
   </div>
   <div class="plot">
-    <canvas tabindex="0" aria-label="Lorenz trajectory. Use arrow keys to rotate and plus or minus to zoom."></canvas>
+    <canvas tabindex="0" role="img" aria-label="Lorenz trajectory. Use arrow keys to rotate and plus or minus to zoom."></canvas>
     <div class="coordinates" aria-hidden="true">
       {['x','y','z'].map(axis => <div>{axis} <b></b></div>)}
     </div>
@@ -55,6 +55,8 @@ const parameters = [
     width: 100%;
     max-width: none;
     height: 100dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
     max-height: none;
     padding: 0 clamp(16px, 5vw, 76px);
     background: var(--paper);
@@ -88,6 +90,13 @@ const parameters = [
     .parameters { padding: 12px 0; }
     .tools p { display: none; }
     .coordinates { display: flex; gap: 10px; font-size: 12px; }
+  }
+  @media(max-height: 400px) {
+    dialog[open] { grid-template-rows: auto minmax(110px, 1fr) auto auto; }
+    .bar { min-height: 44px; }
+    .parameters { padding: 4px 0; }
+    label { grid-template-columns: auto 5ch minmax(0, 1fr); gap: 6px; }
+    input { grid-column: 3; }
   }
 </style>
 

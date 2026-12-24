@@ -1,14 +1,16 @@
 # hemdadlani.github.io
 
-Source code for [my personal website](https://hemdadlani.github.io/). Astro generates a static site that runs on GitHub Pages. Interactive features like the command palette and Lorenz attractor run in the browser.
+Source code for [my personal website](https://hemdadlani.github.io/). Astro builds the site as static HTML, CSS, and JavaScript for GitHub Pages. The simulations run entirely in the browser.
 
 ## Features
 
-- **Command palette** — Press `Ctrl+K` or `⌘K`, or use the search icon, to find pages and actions. Use the arrow keys to move through results, Enter to select, and Escape to close.
-- **Interactive Lorenz attractor** — Click the blue period at the end of any page heading to open the simulation. Adjust σ, ρ, and β, rotate the trajectory, or pause to inspect the coordinates. The [simulation code](src/lorenz.ts) loads on demand and uses the midpoint method to solve the Lorenz equations.
-- **Timelines** — Browse projects by date and expand coursework by semester. The latest semester at each school opens by default.
-- **Appearance and navigation** — The site follows the system color scheme until you choose a theme. It remembers that choice across visits and respects reduced-motion preferences for page transitions and the simulation.
-- **Search and sharing** — The build generates a sitemap and `robots.txt`. Public pages include canonical URLs and Open Graph metadata for link previews.
+- **Command palette** — Press `Ctrl+K` or `⌘+K`, or use the search icon, to find pages and actions. Use the arrow keys to move through results, Enter to select, and Escape to close.
+- **Lorenz attractor** — Select the blue period in a page heading to load the [Canvas simulation](src/lorenz.ts). Adjust σ, ρ, and β, drag to rotate, or scroll to zoom. Back and Forward close and reopen the visualization.
+- **[Mathematical modeling](src/pages/projects/modeling.astro)** — Three SVG simulations demonstrate planetary orbits, cycloids, and epicycloids. The controls let you change orbital eccentricity, scrub through a wheel’s rotation, and compare curves at different radius ratios.
+- **[LeanProofs](src/pages/projects/leanproofs.astro)** — A project page connects worked examples to research notes and Lean 4 proofs in a [separate repository](https://github.com/hemdadlani/LeanProofs).
+- **Timelines** — Projects are organized by date. Coursework expands by semester, with the latest term at each school open by default. Printing includes all semesters.
+- **Preferences** — The site follows the system color scheme until you choose a theme. The Berkeley clock switches between 12- and 24-hour time. Both preferences persist locally. Reduced-motion settings disable simulation autoplay and animated page transitions.
+- **Search and sharing** — The build generates a sitemap and `robots.txt`. Public pages include canonical URLs and Open Graph metadata using a shared [1200 × 630 preview](public/share.png).
 
 ## Stack
 
@@ -16,7 +18,7 @@ Source code for [my personal website](https://hemdadlani.github.io/). Astro gene
 | --- | --- |
 | Static pages and client-side navigation | Astro 7 and Astro’s ClientRouter |
 | Styling | Tailwind CSS 4 and scoped CSS |
-| Interactions and visualization | TypeScript, native HTML dialogs, and the Canvas 2D API |
+| Interactions and visualization | TypeScript, custom elements, native HTML dialogs, SVG, and Canvas 2D |
 | Typography | Self-hosted Newsreader and Inter variable fonts via Fontsource |
 | Hosting and deployment | GitHub Pages and GitHub Actions |
 
@@ -34,17 +36,19 @@ Open the local URL printed by Astro, usually [localhost:4321](http://localhost:4
 | Command | Purpose |
 | --- | --- |
 | `npm run check` | Check Astro components and TypeScript for errors. |
-| `npm run build` | Generate the production site in `dist/`. |
+| `npm run build` | Run `astro check` and generate the production site in `dist/` if checks pass. |
 | `npm run preview` | Serve the most recent production build locally. |
 
-## Project structure
+## Working on the site
 
-- [`src/pages/`](src/pages/) contains the page routes, sitemap, and crawler instructions.
+- [`src/pages/`](src/pages/) contains the routes. Update the timelines in [`education.astro`](src/pages/education.astro) and [`projects.astro`](src/pages/projects.astro). Project detail pages live in [`src/pages/projects/`](src/pages/projects/).
 - [`src/layouts/Site.astro`](src/layouts/Site.astro) defines the shared navigation, footer, theme controls, and metadata.
-- [`src/components/`](src/components/) contains the page heading, command palette, and Lorenz dialog.
+- [`src/components/`](src/components/) contains the page heading, command palette, and Lorenz dialog. The palette inherits the main navigation links. Add secondary destinations in [`Palette.astro`](src/components/Palette.astro).
 - [`src/styles/global.css`](src/styles/global.css) defines the color themes, typography, and page transitions.
 - [`public/`](public/) holds the favicon and social preview image.
 
 ## Deployment
 
 The [GitHub Actions workflow](.github/workflows/pages.yml) builds and deploys the site to GitHub Pages on every push to `main`. It can also be run manually from the Actions tab.
+
+To check a release locally, run `npm run build` followed by `npm run preview`. Rebuild after editing source files because the preview serves the contents of `dist/`.

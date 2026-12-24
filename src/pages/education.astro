@@ -109,6 +109,20 @@ const semesters = [
     </div>
   </section>
 </Site>
+<script>
+  // Print every semester, then restore the visitor's expanded rows.
+  let collapsed: HTMLDetailsElement[] = [];
+  window.addEventListener('beforeprint', () => {
+    for (const term of document.querySelectorAll<HTMLDetailsElement>('details.term:not([open])')) {
+      collapsed.push(term);
+      term.open = true;
+    }
+  });
+  window.addEventListener('afterprint', () => {
+    for (const term of collapsed) term.open = false;
+    collapsed = [];
+  });
+</script>
 <style>
   h2 { margin-top: 48px; font-size: 30px; }
   .dates, small { font-size: 14px; color: var(--muted); font-weight: 400; }
@@ -166,5 +180,14 @@ const semesters = [
   .term a { font: 14px/1.7 ui-monospace, monospace; justify-self: start; }
   @media(max-width: 480px) {
     .term li { grid-template-columns: 1fr; }
+  }
+  @media print {
+    h2 { margin-top: 16pt; font-size: 18pt; }
+    .row { display: block; margin-top: 8pt; padding-top: 6pt; }
+    summary { min-height: 0; font-size: 11pt; }
+    summary::after, summary::before, .term::before { display: none; }
+    .term { padding-left: 0; }
+    .term li { padding: 2pt 0; grid-template-columns: 8rem 1fr; }
+    .term a { font-size: 10pt; }
   }
 </style>

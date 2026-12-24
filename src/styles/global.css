@@ -99,3 +99,14 @@ nav a:focus-visible { outline-offset:-2px; }
   body { transition:background-color 180ms, color 180ms; }
   a,button { transition:color 140ms; }
 }
+@media print {
+  :root, :root[data-theme] { color-scheme: light; scrollbar-gutter: auto; }
+  body, .page-body { display: block; }
+  body { min-height: 0; background: white; font-size: 10pt; }
+  nav, .skip, dialog, berkeley-clock { display: none; }
+  header { padding: 0 0 8pt; }
+  main, footer { width: 100%; padding: 12pt 0; }
+  h1 { font-size: 24pt; }
+  h2, h3, h4, summary { break-after: avoid; }
+  li, details, figure { break-inside: avoid; }
+}

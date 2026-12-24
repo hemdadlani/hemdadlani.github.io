@@ -7,8 +7,8 @@ import Heading from '../../components/Heading.astro';
   <Heading>Mathematical Modeling</Heading>
   <p>These are browser adaptations of three <a href="https://github.com/hemdadlani/CSMMath690Projects">Python simulations</a> from my Math 690 independent study with Professor Hasson at the College of San Mateo.</p>
   <model-lab>
-    <section>
-      <h2>Planetary motion</h2>
+    <section aria-labelledby="planetary-motion">
+      <h2 id="planetary-motion">Planetary motion</h2>
       <p>How long is a year on another planet? For a star the mass of the Sun, the orbital period in years is <em>T = a<sup>3/2</sup></em>, where <em>a</em> is the semi-major axis in astronomical units (AU).</p>
       <figure>
         <svg viewBox="0 0 600 330" role="img" aria-label="A planet orbiting a star, with a dashed reference orbit at one AU">
@@ -31,8 +31,8 @@ import Heading from '../../components/Heading.astro';
       </div>
       <p>Try increasing eccentricity while keeping the semi-major axis fixed. The planet moves faster near the star, yet the length of its year stays the same.</p>
     </section>
-    <section>
-      <h2>The cycloid</h2>
+    <section aria-labelledby="cycloid">
+      <h2 id="cycloid">The cycloid</h2>
       <p>Imagine a dot of paint on a bicycle tire. As the wheel rolls without slipping, the dot traces a curve called a cycloid. Drag the slider to follow it through two turns.</p>
       <figure>
         <svg viewBox="0 0 600 166" role="img" aria-label="A rolling wheel tracing a cycloid over two revolutions">
@@ -59,8 +59,8 @@ import Heading from '../../components/Heading.astro';
     </section>
   </model-lab>
   <epicycloid-demo>
-    <section>
-      <h2>The epicycloid</h2>
+    <section aria-labelledby="epicycloid">
+      <h2 id="epicycloid">The epicycloid</h2>
       <p>What if the wheel rolls around the outside of a circle instead of along a straight line? The same dot now traces an epicycloid. Its shape depends on the ratio of the fixed radius <em>R</em> to the rolling radius <em>r</em>.</p>
       <figure>
         <svg viewBox="-180 -180 360 360" role="img" aria-label="A wheel rolling around a fixed circle and tracing an epicycloid">

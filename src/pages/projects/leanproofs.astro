@@ -1,0 +1,56 @@
+---
+import Site from '../../layouts/Site.astro';
+import Heading from '../../components/Heading.astro';
+const repo = 'https://github.com/hemdadlani/LeanProofs';
+const source = repo + '/blob/main/';
+---
+<Site page="LeanProofs" description="Two open questions in number theory and combinatorics, explored through Lean 4 proofs, research notes, and computations.">
+  <a href="/projects/">← Projects</a>
+  <Heading>LeanProofs</Heading>
+  <p>Can a simple subtraction rule run forever? How often must an element appear in a family of sets? I’m exploring both questions through research notes, computations, and proofs checked by Lean 4.</p>
+
+  <section>
+    <h2>Odd greedy Egyptian fractions</h2>
+    <p>Start with a fraction between zero and one whose reduced denominator is odd.
+      Subtract the largest unit fraction that fits, using only odd denominators you haven’t used before.
+      Repeat with the remainder.</p>
+    <p>Take 5/9. The first choice is 1/3, leaving 2/9. Subtracting 1/5 leaves exactly 1/45, so one more step finishes the job.</p>
+    <div class="example">5/9 = 1/3 + 1/5 + 1/45</div>
+    <p><a href="https://www.erdosproblems.com/282">Erdős problem #282</a> asks whether this process always reaches zero.
+      My notes follow the numerators of the reduced remainders. One pattern of eight numerators can repeat as many times as you like if you choose a suitable starting denominator. Whether a single starting fraction can sustain it forever remains open here.</p>
+    <div class="links">
+      <a href={source + 'preprints/OddGreedy/README.md'}>Research notes ↗</a>
+      <a href={source + 'preprints/OddGreedy/FixedStarts.md'}>Long finite delays ↗</a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Frankl’s union-closed sets conjecture</h2>
+    <p>A family of sets is union-closed when combining any two members gives another member of the family. Here’s a small example.</p>
+    <div class="example">{'∅,  {1},  {2},  {1, 2}'}</div>
+    <p>Each number appears in two of the four sets. Frankl’s conjecture asks whether every finite union-closed family containing a nonempty set has some element that appears in at least half its members.</p>
+    <p>The Lean proof covers a special case. Pick a three-element set in the family and collect every member that shares no elements with it. If their union contains at most five elements, the conjecture holds for that family. The general question remains open here.</p>
+    <div class="links">
+      <a href={source + 'lean/Frankl/README.md'}>Research notes ↗</a>
+      <a href={source + 'lean/Frankl/FranklFiveComplete.lean'}>Lean proof ↗</a>
+    </div>
+  </section>
+  <div class="links row">
+    <a href={repo}>LeanProofs on GitHub ↗</a>
+    <a href={source + 'lean/README.md'}>Check the proofs ↗</a>
+  </div>
+</Site>
+<style>
+  a + :global(h1) { margin-top: 24px; }
+  p { margin-top: 16px; }
+  section, .row { margin-top: 44px; }
+  .example {
+    margin-block: 24px;
+    padding: 8px 0 8px 20px;
+    border-left: 2px solid var(--purple);
+    font: 24px/1.4 'Newsreader Variable', serif;
+    font-variant-numeric: lining-nums;
+    white-space: pre-wrap;
+  }
+  .links { display: flex; flex-wrap: wrap; gap: 10px 24px; padding-top: 20px; }
+</style>

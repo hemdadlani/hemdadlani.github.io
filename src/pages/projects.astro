@@ -68,6 +68,7 @@ const github = 'https://github.com/hemdadlani';
           <a href={github + '/' + repo} aria-label={name + ' on GitHub'}>{name}&nbsp;<GitHubIcon /></a>
         </h2>
         <p>{description}
+          {repo === 'LeanProofs' && <a class="block w-fit mt-2" href="/projects/leanproofs/">Explore the problems →</a>}
           {repo === 'CSMMath690Projects' && <a class="block w-fit mt-2" href="/projects/modeling/">Try the simulations →</a>}
         </p>
         <small>{languages.join(' · ')}</small>

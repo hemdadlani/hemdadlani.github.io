@@ -37,14 +37,38 @@ const parameters = [
   </div>
 </dialog>
 <script>
+  import { navigate } from 'astro:transitions/client';
+
+  // Astro owns both history entries and restores the page's scroll position.
+  async function syncLorenz() {
+    const dialog = document.querySelector<HTMLDialogElement>('#lorenz')!;
+    if (location.hash !== '#lorenz') {
+      if (dialog.open) dialog.close();
+      return;
+    }
+    const { openLorenz } = await import('../lorenz');
+    if (!dialog.isConnected || dialog.open || location.hash !== '#lorenz') return;
+    openLorenz(dialog);
+    // Only explicit dismissals navigate. A history traversal already moved us.
+    const dismiss = (event: Event) => {
+      event.preventDefault();
+      if (history.state?.lorenz) history.back();
+      else {
+        history.replaceState(history.state, '', location.pathname + location.search);
+        dialog.close();
+      }
+    };
+    dialog.oncancel = dismiss;
+    dialog.onsubmit = dismiss;
+  }
+  window.addEventListener('popstate', syncLorenz);
+  document.addEventListener('astro:page-load', syncLorenz);
   document.addEventListener('click', async event => {
     const trigger = event.target instanceof Element && event.target.closest('[aria-controls="lorenz"]');
     if (!(trigger instanceof HTMLButtonElement)) return;
-    // Pointer activation should not restore focus to the dot after Escape.
     if (event.detail > 0) trigger.blur();
-    const dialog = document.querySelector<HTMLDialogElement>('#lorenz')!;
-    const { openLorenz } = await import('../lorenz');
-    if (dialog.isConnected && !dialog.open) openLorenz(dialog);
+    await navigate('#lorenz', { state: { lorenz: true } });
+    await syncLorenz();
   });
 </script>
 <style>

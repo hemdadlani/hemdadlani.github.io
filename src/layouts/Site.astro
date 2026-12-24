@@ -13,7 +13,7 @@ const icons = {
   arrow:'M5 19 19 5M6 5h13v13'
 };
 const pages = { About: '/about/', Education: '/education/', Projects: '/projects/' };
-interface Props { page: keyof typeof pages | 'Home' | 'Uses' | 'Mathematical Modeling' | '404'; description: string }
+interface Props { page: keyof typeof pages | 'Home' | 'Uses' | 'Mathematical Modeling' | 'LeanProofs' | '404'; description: string }
 const { page, description } = Astro.props;
 const title = page === 'Home' ? 'Hem Dadlani' : page === '404' ? 'Page not found · Hem Dadlani' : page + ' · Hem Dadlani';
 const canonical = new URL(Astro.url.pathname, Astro.site);
@@ -124,6 +124,8 @@ const image = new URL('/share.png', Astro.site);
       }
     }, { capture: true });
     document.addEventListener('astro:before-swap', (event) => {
+      // A crossfade between snapshots at different scroll offsets looks like a jump.
+      if (event.navigationType === 'traverse') event.viewTransition.skipTransition();
       event.newDocument.documentElement.dataset.theme = document.documentElement.dataset.theme ?? '';
     });
     const theme = document.querySelector('#theme')!;

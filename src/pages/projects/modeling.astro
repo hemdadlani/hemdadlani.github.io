@@ -2,10 +2,10 @@
 import Site from '../../layouts/Site.astro';
 import Heading from '../../components/Heading.astro';
 ---
-<Site page="Mathematical Modeling" description="Experiment with Kepler’s laws and cycloids in two interactive models from Math 690.">
+<Site page="Mathematical Modeling" description="Experiment with planetary motion, cycloids, and epicycloids in three interactive models from Math 690.">
   <a href="/projects/">← Projects</a>
   <Heading>Mathematical Modeling</Heading>
-  <p>These are browser adaptations of two <a href="https://github.com/hemdadlani/CSMMath690Projects">Python simulations</a> from my Math 690 independent study with Professor Hasson at the College of San Mateo.</p>
+  <p>These are browser adaptations of three <a href="https://github.com/hemdadlani/CSMMath690Projects">Python simulations</a> from my Math 690 independent study with Professor Hasson at the College of San Mateo.</p>
   <model-lab>
     <section>
       <h2>Planetary motion</h2>
@@ -58,9 +58,39 @@ import Heading from '../../components/Heading.astro';
       <p>At each sharp tip, the dot touches the ground and stops for an instant. At the top of the wheel it moves twice as fast as the center.</p>
     </section>
   </model-lab>
+  <epicycloid-demo>
+    <section>
+      <h2>The epicycloid</h2>
+      <p>What if the wheel rolls around the outside of a circle instead of along a straight line? The same dot now traces an epicycloid. Its shape depends on the ratio of the fixed radius <em>R</em> to the rolling radius <em>r</em>.</p>
+      <figure>
+        <svg viewBox="-180 -180 360 360" role="img" aria-label="A wheel rolling around a fixed circle and tracing an epicycloid">
+          <circle class="rim" data-fixed />
+          <path class="guide" />
+          <path class="trail" pathLength="1" stroke-dasharray="1 1" />
+          <g>
+            <circle class="rim" data-wheel />
+            <line class="diameter" />
+            <circle class="hub" r="3.5" />
+          </g>
+        </svg>
+        <figcaption>Fixed circle · R <span>Rolling wheel · r</span></figcaption>
+      </figure>
+      <div class="tools">
+        <strong aria-live="polite"></strong>
+        <button>Play</button><button>Reset</button>
+      </div>
+      <div class="inputs">
+        <label>Radius ratio R/r <span></span><input type="range" min="1" max="10" step="0.5" value="3" /></label>
+        <label>Progress <span></span><input type="range" min="0" max="100" value="0" /></label>
+        <label>Laps per second <span></span><input type="range" min="0.05" max="0.5" step="0.05" value="0.15" /></label>
+      </div>
+      <p>Try a ratio of 3, then 3.5. At 3 the dot returns to its starting point after one lap. At 3.5 it ends the first lap on the opposite side of the wheel and needs a second lap to finish all seven cusps.</p>
+    </section>
+  </epicycloid-demo>
 </Site>
 <style>
-  model-lab { display: block; }
+  model-lab, epicycloid-demo { display: block; }
+  epicycloid-demo svg { max-height: 420px; margin: auto; }
   section { margin-top: 44px; }
   a + :global(h1) { margin-top: 24px; }
   p { margin-top: 14px; }
@@ -73,7 +103,8 @@ import Heading from '../../components/Heading.astro';
   #planet, .hub { fill: var(--blue); }
   .ground, .rim { stroke: var(--muted); opacity: .7; }
   .hub { stroke: none; }
-  .trail { stroke-width: 2; vector-effect: non-scaling-stroke; }
+  /* Keep the epicycloid's normalized dash length in the wheel's coordinate system. */
+  model-lab .trail { stroke-width: 2; vector-effect: non-scaling-stroke; }
   figcaption,.tools,label { display: flex; align-items: center; gap: 12px; }
   figcaption { justify-content: space-between; font-size: 12px; color: var(--muted); }
   .tools { margin: 12px 0; flex-wrap: wrap; }
@@ -225,4 +256,99 @@ import Heading from '../../components/Heading.astro';
     }
   }
   customElements.define('model-lab', ModelLab);
+
+  class EpicycloidDemo extends HTMLElement {
+    private frame = 0;
+    private observer?: IntersectionObserver;
+    disconnectedCallback() {
+      this.observer?.disconnect();
+      cancelAnimationFrame(this.frame);
+    }
+    connectedCallback() {
+      const [ratio, progress, speed] = this.querySelectorAll('input');
+      const [play, reset] = this.querySelectorAll('button');
+      const [fixed, wheel, dot] = this.querySelectorAll('circle');
+      const [guide, trace] = this.querySelectorAll('path');
+      const group = this.querySelector('g')!;
+      const diameter = this.querySelector('line')!;
+      const stats = this.querySelector('strong')!;
+      const tau = 2 * Math.PI;
+      let laps = 1, distance = 0, fraction = 0, last = 0;
+      function label(input: HTMLInputElement, text: string) {
+        input.previousElementSibling!.textContent = text;
+        input.setAttribute('aria-valuetext', text);
+      }
+      function paint() {
+        const t = fraction * laps * tau;
+        const k = ratio.valueAsNumber;
+        group.setAttribute('transform', `rotate(${t * 360 / tau}) translate(${distance} 0) rotate(${k * t * 360 / tau})`);
+        // Arc speed is proportional to |sin(kt/2)|. Each cusp interval has equal length.
+        const cusps = k * laps;
+        const turns = fraction * cusps;
+        const partial = (1 - Math.cos(Math.PI * (turns % 1))) / 2;
+        trace.setAttribute('stroke-dashoffset', String(1 - (Math.floor(turns) + partial) / cusps));
+        progress.value = String(Math.round(fraction * 100));
+        label(progress, progress.value + '%');
+      }
+      function configure() {
+        const k = ratio.valueAsNumber;
+        laps = Number.isInteger(k) ? 1 : 2;
+        const r = 166 / (k + 2);
+        distance = (k + 1) * r;
+        fixed.setAttribute('r', String(k * r));
+        wheel.setAttribute('r', String(r));
+        dot.setAttribute('cx', String(-r));
+        diameter.setAttribute('x1', String(-r));
+        diameter.setAttribute('x2', String(r));
+        const cusps = k * laps;
+        const points = [];
+        for (let i = 0; i <= cusps * 160; i++) {
+          const t = tau * i / (k * 160);
+          const x = distance * Math.cos(t) - r * Math.cos((k + 1) * t);
+          const y = distance * Math.sin(t) - r * Math.sin((k + 1) * t);
+          points.push(x.toFixed(3) + ',' + y.toFixed(3));
+        }
+        const path = 'M' + points.join(' ');
+        guide.setAttribute('d', path);
+        trace.setAttribute('d', path);
+        label(ratio, ratio.value);
+        stats.textContent = `${cusps} cusp${cusps === 1 ? '' : 's'} · ${laps} lap${laps === 1 ? '' : 's'}`;
+        paint();
+      }
+      const pause = () => {
+        this.observer?.disconnect();
+        cancelAnimationFrame(this.frame);
+        this.frame = 0;
+        play.textContent = fraction === 1 ? 'Replay' : 'Play';
+      };
+      const tick = (now: number) => {
+        fraction = Math.min(1, fraction + Math.min(100, now - last) * speed.valueAsNumber / (1000 * laps));
+        last = now;
+        paint();
+        if (fraction === 1) pause();
+        else this.frame = requestAnimationFrame(tick);
+      };
+      const start = () => {
+        this.observer?.disconnect();
+        if (fraction === 1) fraction = 0;
+        last = performance.now();
+        play.textContent = 'Pause';
+        this.frame = requestAnimationFrame(tick);
+      };
+      play.onclick = () => this.frame ? pause() : start();
+      reset.onclick = () => { fraction = 0; pause(); paint(); };
+      progress.oninput = () => { fraction = progress.valueAsNumber / 100; pause(); paint(); };
+      speed.oninput = () => label(speed, speed.value);
+      ratio.oninput = configure;
+      label(speed, speed.value);
+      configure();
+      this.observer = new IntersectionObserver(([entry]) => {
+        if (entry.intersectionRatio < 0.45) return;
+        this.observer?.disconnect();
+        if (!matchMedia('(prefers-reduced-motion: reduce)').matches) start();
+      }, { threshold: 0.45 });
+      this.observer.observe(this.querySelector('figure')!);
+    }
+  }
+  customElements.define('epicycloid-demo', EpicycloidDemo);
 </script>

@@ -1,7 +1,7 @@
 ---
 interface Props { pages: Record<string, string> }
 const groups = {
-  Pages: { Home: '/', ...Astro.props.pages, Uses: '/uses/', 'Mathematical Modeling': '/projects/modeling/' },
+  Pages: { Home: '/', ...Astro.props.pages, Uses: '/uses/', LeanProofs: '/projects/leanproofs/', 'Mathematical Modeling': '/projects/modeling/' },
   Actions: { 'Toggle theme': 'theme', 'Open Lorenz attractor': 'lorenz' },
 };
 ---

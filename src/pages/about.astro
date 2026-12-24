@@ -19,8 +19,92 @@ import Heading from '../components/Heading.astro';
       I also play League of Legends, where I’m in the top 10% of players.
     </p>
     <p>
+      I used to be quite into <button popovertarget="cubing">speedcubing</button>, though I don’t cube as much these days.
+      My official 3×3 personal best is 13.85 seconds.
+    </p>
+    <aside id="cubing" popover aria-labelledby="cubing-title">
+      <h2 id="cubing-title">Speedcubing</h2>
+      <dl>
+        <dt>3×3 single</dt><dd>13.85 s</dd>
+        <dt>3×3 average</dt><dd>18.06 s</dd>
+        <dt>Competitions</dt><dd>5</dd>
+        <dt>Official solves</dt><dd>61</dd>
+      </dl>
+      <a href="https://www.worldcubeassociation.org/persons/2019DADL01">World Cube Association ↗</a>
+    </aside>
+    <p>
       I’m interested in <a href="/uses/">PC hardware and audio</a>, particularly headphones and in-ear monitors (IEMs).
       I listen to a lot of Japanese music and original soundtracks.
     </p>
   </article>
 </Site>
+<style>
+  button {
+    color: var(--blue);
+    cursor: pointer;
+    text-decoration: underline dashed 1px;
+    text-underline-offset: 4px;
+    anchor-name: --speedcubing;
+  }
+  button:is(:hover, :focus-visible), p:has(+ :popover-open) button { color: var(--purple); }
+  aside {
+    position: fixed;
+    margin: auto;
+    width: min(305px, 92vw);
+    max-height: 95dvh;
+    padding: 17px 20px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--paper);
+    color: var(--ink);
+    box-shadow: 0 10px 35px #0002;
+    font-size: 13px;
+  }
+  @supports (position-area: bottom) {
+    aside {
+      position-anchor: --speedcubing;
+      position-area: bottom;
+      position-try-fallbacks: flip-block;
+      margin: 6px 0;
+      justify-self: anchor-center;
+    }
+  }
+  h2 { font-size: 23px; }
+  dl { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; margin: 13px 0; }
+  dt { color: var(--muted); }
+  dd { text-align: right; font-variant-numeric: tabular-nums; }
+  dd:first-of-type { color: var(--purple); font-weight: 600; }
+  aside a { display: block; border-top: 1px solid var(--line); padding-top: 10px; }
+</style>
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[popovertarget="cubing"]');
+    const card = document.querySelector<HTMLElement>('#cubing');
+    if (!button || !card) return;
+    let pinned = false;
+    let timer: number;
+    function cancelClose() { clearTimeout(timer); }
+    const closeLater = () => {
+      cancelClose();
+      timer = window.setTimeout(() => {
+        if (!pinned && !card.matches(':focus-within, :hover') && !button.matches(':focus-visible, :hover')) {
+          card.hidePopover();
+        }
+      }, 180);
+    };
+    button.onpointerenter = event => {
+      cancelClose();
+      if (event.pointerType === 'mouse') card.showPopover();
+    };
+    button.onfocus = () => { if (button.matches(':focus-visible')) card.showPopover(); };
+    button.onclick = event => {
+      if (!pinned && card.matches(':popover-open')) event.preventDefault();
+      pinned = !pinned;
+    };
+    card.onbeforetoggle = event => { if (event.newState === 'closed') pinned = false; };
+    card.onpointerenter = cancelClose;
+    card.onpointerleave = button.onpointerleave = closeLater;
+    card.addEventListener('focusout', closeLater);
+    button.onblur = closeLater;
+  });
+</script>

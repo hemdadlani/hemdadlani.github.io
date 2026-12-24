@@ -16,9 +16,28 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Download public résumé
+        env:
+          RESUME_READ_TOKEN: ${{ secrets.RESUME_READ_TOKEN }}
+        run: node .github/scripts/download-resume.mjs
+      - name: Validate résumé before publishing
+        if: hashFiles('public/resume.pdf') != ''
+        run: |
+          if ! command -v pdfinfo >/dev/null; then
+            sudo apt-get update -qq
+            sudo apt-get install -y poppler-utils
+          fi
+          pdfinfo public/resume.pdf >/dev/null 2>&1 || {
+            echo "::error::Cannot read the public résumé as a PDF."
+            exit 1
+          }
+          echo "PUBLIC_HAS_RESUME=true" >> "$GITHUB_ENV"
       - uses: withastro/action@v6
         with:
           node-version: 24

@@ -52,3 +52,13 @@ Open the local URL printed by Astro, usually [localhost:4321](http://localhost:4
 The [GitHub Actions workflow](.github/workflows/pages.yml) builds and deploys the site to GitHub Pages on every push to `main`. It can also be run manually from the Actions tab.
 
 To check a release locally, run `npm run build` followed by `npm run preview`. Rebuild after editing source files because the preview serves the contents of `dist/`.
+
+### Public résumé
+
+The Pages build runs on `main`. Without the `RESUME_READ_TOKEN` Actions secret it skips the download and omits the homepage link. Local builds require no credentials.
+
+1. Review the public PDF before enabling deployment. The source repository must have a file at `public/resume.pdf` on `main`.
+2. In this repository, set `RESUME_READ_TOKEN` to a fine-grained token with read-only Contents access to the résumé repository. Run the Pages workflow manually and check `/resume.pdf`.
+3. For automatic updates, the résumé repository can dispatch `pages.yml` on `main` when the public PDF changes. Store `WEBSITE_DEPLOY_TOKEN` there with Actions read and write access to this website repository.
+
+Only the download step receives the read token. A failed download or PDF validation blocks deployment. After validation the build sets `PUBLIC_HAS_RESUME=true` to show the link. Astro copies the ignored PDF into the public site. Validation checks file format, not personal information. Never commit credentials or copy a private résumé into `public/`.

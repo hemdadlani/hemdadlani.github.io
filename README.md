@@ -55,10 +55,10 @@ To check a release locally, run `npm run build` followed by `npm run preview`. R
 
 ### Public résumé
 
-The Pages build runs on `main`. Without the `RESUME_READ_TOKEN` Actions secret it skips the download and omits the homepage link. Local builds require no credentials.
+The Pages build runs on `main`. If the token is missing or the new PDF cannot be downloaded or validated, the build tries the currently published `https://hemdadlani.github.io/resume.pdf`. If neither copy passes validation, deployment continues without the homepage link. To intentionally remove the résumé, set the Actions repository variable `DISABLE_RESUME` to `true` and redeploy. Local builds require no credentials.
 
 1. Review the public PDF before enabling deployment. The source repository must have a file at `public/resume.pdf` on `main`.
 2. In this repository, set `RESUME_READ_TOKEN` to a fine-grained token with read-only Contents access to the résumé repository. Run the Pages workflow manually and check `/resume.pdf`.
 3. For automatic updates, the résumé repository can dispatch `pages.yml` on `main` when the public PDF changes. Store `WEBSITE_DEPLOY_TOKEN` there with Actions read and write access to this website repository.
 
-Only the download step receives the read token. A failed download or PDF validation blocks deployment. After validation the build sets `PUBLIC_HAS_RESUME=true` to show the link. Astro copies the ignored PDF into the public site. Validation checks file format, not personal information. Never commit credentials or copy a private résumé into `public/`.
+Only the download step receives the read token. After validation the build sets `PUBLIC_HAS_RESUME=true` to show the link. Astro copies the ignored PDF into the public site. Validation checks file format, not personal information. Never commit credentials or copy a private résumé into `public/`.

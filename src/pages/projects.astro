@@ -1,4 +1,5 @@
 ---
+import Tooltip from '../components/Tooltip.astro';
 import Site from '../layouts/Site.astro';
 import Heading from '../components/Heading.astro';
 import GitHubIcon from '../components/GitHubIcon.astro';
@@ -9,6 +10,7 @@ const projects = [
     date: '2026-12',
     name: 'LeanProofs',
     repo: 'LeanProofs',
+    page: { href: '/projects/leanproofs/', label: 'Explore the problems' },
     description: 'Research notes, formal proofs, and reproducible computations on the odd greedy Egyptian fraction problem and Frankl’s union-closed sets conjecture.',
     languages: ['Lean 4'],
   },
@@ -51,6 +53,7 @@ const projects = [
     date: '2025-02',
     name: 'Mathematical Modeling & Simulation',
     repo: 'CSMMath690Projects',
+    page: { href: '/projects/modeling/', label: 'Try the simulations' },
     description: 'For Math 690, an independent study with Professor Hasson at the College of San Mateo, I modeled planetary orbits, queues at a gas pump, and curves traced by rolling circles.',
     languages: ['Python'],
   },
@@ -60,16 +63,28 @@ const github = 'https://github.com/hemdadlani';
 ---
 <Site page="Projects" description="Software, games, and mathematical modeling projects by Hem Dadlani.">
   <Heading>Projects</Heading>
+  <div class="legend" role="group" aria-label="Timeline key">
+    <span class="on-site">Project page</span>
+    <span>GitHub only</span>
+  </div>
   <ol aria-label="Project timeline">
-    {projects.map(({ date, name, repo, description, languages }) => (
+    {projects.map(({ date, name, repo, page, description, languages }) => (
       <li>
         <time datetime={date}>{month.format(new Date(date))}</time>
+        <div class="marker">
+          <Tooltip text={page ? 'Open project page' : 'View on GitHub'} above left>
+            <a href={page?.href ?? github + '/' + repo}
+              class:list={[{ 'on-site': page }]}
+              aria-label={page ? name + ' project page' : name + ' on GitHub'}></a>
+          </Tooltip>
+        </div>
         <h2>
-          <a href={github + '/' + repo} aria-label={name + ' on GitHub'}>{name}&nbsp;<GitHubIcon /></a>
+          <Tooltip text="View repository" above left>
+            <a href={github + '/' + repo} aria-label={name + ' on GitHub'}>{name}&nbsp;<GitHubIcon /></a>
+          </Tooltip>
         </h2>
         <p>{description}
-          {repo === 'LeanProofs' && <a class="block w-fit mt-2" href="/projects/leanproofs/">Explore the problems →</a>}
-          {repo === 'CSMMath690Projects' && <a class="block w-fit mt-2" href="/projects/modeling/">Try the simulations →</a>}
+          {page && <a class="block w-fit mt-2" href={page.href}>{page.label} →</a>}
         </p>
         <small>{languages.join(' · ')}</small>
       </li>
@@ -78,10 +93,26 @@ const github = 'https://github.com/hemdadlani';
   <a href={github + '?tab=repositories'}>View all repositories on GitHub <svg aria-hidden="true"><use href="#arrow"/></svg></a>
 </Site>
 <style>
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend span::before { content: ''; }
   ol {
     --axis: 6rem;
     --marker: 0.7rem;
-    margin: 38px 0;
+    margin: 50px 0 38px;
+  }
+  /* Give pointer hover priority when a different link still has keyboard focus. */
+  @media (hover:hover) {
+    ol:has(:global(site-tooltip:hover)) :global(site-tooltip:not(:hover) [role=tooltip]) {
+      display: none;
+    }
   }
   li {
     position: relative;
@@ -91,7 +122,7 @@ const github = 'https://github.com/hemdadlani';
     align-items: baseline;
   }
   li:not(:last-child) { padding-bottom: 42px; }
-  li:not(:last-child)::before, li::after {
+  li:not(:last-child)::before, .marker {
     content: '';
     position: absolute;
     left: var(--axis);
@@ -103,13 +134,29 @@ const github = 'https://github.com/hemdadlani';
     height: 100%;
     background: var(--line);
   }
-  li::after {
+  .marker { display: flex; margin-top: -18px; z-index: 1; }
+  .marker a { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; }
+  .marker a::before { content: ''; box-shadow: 0 0 0 4px var(--paper); }
+  .marker a::before, .legend span::before {
     width: 8px;
     height: 8px;
-    margin-top: -4px;
     border-radius: 50%;
+    border: 1.5px solid var(--muted);
+    background: var(--paper);
+  }
+  /* Filled markers point to projects with a page on this site. */
+  .marker a.on-site::before, .legend .on-site::before {
+    border-color: var(--blue);
     background: var(--blue);
-    box-shadow: 0 0 0 4px var(--paper);
+  }
+  li:is(:hover,:focus-within) .marker a::before { transform: scale(1.35); border-color: var(--blue); }
+  li:not(:last-child):is(:hover,:focus-within)::before,
+  li:has(+ li:last-child:is(:hover,:focus-within))::before {
+    background: color-mix(in srgb, var(--blue) 50%, var(--line));
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    .marker a::before { transition: transform 160ms ease, border-color 160ms ease; }
+    li::before { transition: background-color 160ms ease; }
   }
   time, small { color: var(--muted); font-size: 13px; }
   time { font-variant-numeric: tabular-nums; }
@@ -120,9 +167,9 @@ const github = 'https://github.com/hemdadlani';
   p { grid-column: 2 / -1; }
   small { grid-area: 1 / 3; text-align: right; }
   @media (max-width: 700px) {
-    ol { --axis: 5px; --marker: 10px; margin: 28px 0; }
+    ol { --axis: 5px; --marker: 10px; margin-bottom: 28px; }
     li { grid-template-columns: 1fr; gap: 7px; padding-left: 26px; }
-    li:not(:last-child) { padding-bottom: 32px; }
+    li:not(:last-child) { padding-bottom: 46px; }
     p, small { grid-area: auto; text-align: left; }
   }
   @media print {

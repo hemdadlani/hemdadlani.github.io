@@ -1,4 +1,5 @@
 ---
+import Tooltip from './Tooltip.astro';
 const parameters = [
   ['σ', 'Sigma', 5, 20, 0.5, 10],
   ['ρ', 'Rho', 14, 50, 0.5, 28],
@@ -23,8 +24,8 @@ const parameters = [
     </div>
     <p>Drag to rotate · Scroll to zoom</p>
     <div>
-      <button data-out aria-label="Zoom out">−</button>
-      <button data-in aria-label="Zoom in">+</button>
+      <Tooltip text="Zoom out" shortcut="-" above><button data-out aria-label="Zoom out">−</button></Tooltip>
+      <Tooltip text="Zoom in" shortcut="+" above><button data-in aria-label="Zoom in">+</button></Tooltip>
     </div>
   </div>
   <div class="parameters">
@@ -101,7 +102,8 @@ const parameters = [
   canvas { color: var(--blue); position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
   canvas:active { cursor: grabbing; }
   canvas:focus-visible { outline: 1px dashed var(--purple); outline-offset: -2px; }
-  .coordinates b, strong { color: var(--purple); }
+  .coordinates b { color: var(--purple); }
+  strong { color: var(--muted); }
   .coordinates, strong { font: 15px/1.65 ui-monospace, monospace; }
   .coordinates { position: absolute; top: 14px; left: 0; pointer-events: none; }
   b { font-weight: 400; display: inline-block; width: 7ch; text-align: right; }

@@ -1,0 +1,32 @@
+@media (forced-colors:none) {
+  input[type=range] {
+    appearance:none;
+    background:linear-gradient(to right,var(--blue) var(--fill,0%),var(--line) 0) center / 100% 3px no-repeat;
+    --size:1;
+    --halo:transparent;
+  }
+  input[type=range]:is(:active,:focus-visible) {
+    --halo:color-mix(in srgb,var(--purple) 23%,transparent);
+  }
+  label:has(input[type=range]:is(:active,:focus-visible)) > :is(strong,span:has(+ input)) {
+    color:var(--purple);
+  }
+  @media (hover:hover) {
+    input[type=range]:hover { --size:1.16667; }
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    input[type=range] { --thumb-motion:transform 140ms ease, box-shadow 140ms ease; }
+  }
+  /* Browser-specific thumb selectors must be separate rules. */
+  input[type=range]::-webkit-slider-thumb {
+    appearance:none;
+    width:12px; height:12px; border:0; border-radius:50%;
+    background:var(--blue); box-shadow:0 0 0 4px var(--halo);
+    transform:scale(var(--size)); transition:var(--thumb-motion,none);
+  }
+  input[type=range]::-moz-range-thumb {
+    width:12px; height:12px; border:0; border-radius:50%;
+    background:var(--blue); box-shadow:0 0 0 4px var(--halo);
+    transform:scale(var(--size)); transition:var(--thumb-motion,none);
+  }
+}

@@ -4,6 +4,7 @@ import '@fontsource-variable/inter/index.css';
 import headingFont from '@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2?url';
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
+import Tooltip from '../components/Tooltip.astro';
 import Lorenz from '../components/Lorenz.astro';
 import Palette from '../components/Palette.astro';
 import { ClientRouter } from 'astro:transitions';
@@ -63,10 +64,18 @@ const image = new URL('/share.png', Astro.site);
         </a>
       ))}
       <div class="utilities">
-        <button id="commands" aria-label="Open command palette" aria-haspopup="dialog" aria-controls="palette" aria-keyshortcuts="Control+k Meta+k" title="Search pages and actions (Ctrl/⌘ K)">
-          <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
-        </button>
-        <button id="theme" transition:persist="theme-toggle" aria-label="Switch color theme" disabled><svg aria-hidden="true"><use href="#moon"/></svg></button>
+        <Tooltip text="Search pages and actions">
+          <button id="commands" aria-label="Open command palette" aria-haspopup="dialog" aria-controls="palette" aria-keyshortcuts="Control+k Meta+k">
+            <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+            <kbd aria-hidden="true">Ctrl K</kbd>
+          </button>
+        </Tooltip>
+        <Tooltip text="Switch color theme">
+          <button id="theme" transition:persist="theme-toggle" aria-label="Switch color theme" disabled>
+            <svg class="moon" aria-hidden="true"><use href="#moon"/></svg>
+            <svg class="sun" aria-hidden="true"><use href="#sun"/></svg>
+          </button>
+        </Tooltip>
       </div>
     </nav>
   </header>
@@ -77,9 +86,11 @@ const image = new URL('/share.png', Astro.site);
     <footer class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <div>© {new Date().getFullYear()} Hem Dadlani</div>
       <berkeley-clock>
-        <button class="tabular-nums whitespace-nowrap cursor-pointer" disabled>
-          Berkeley, CA<span></span>
-        </button>
+        <Tooltip text="Switch time format" above>
+          <button class="tabular-nums whitespace-nowrap cursor-pointer" disabled>
+            Berkeley, CA<span></span>
+          </button>
+        </Tooltip>
       </berkeley-clock>
     </footer>
   </div>
@@ -106,8 +117,9 @@ const image = new URL('/share.png', Astro.site);
         });
         this.querySelector('span')!.textContent = ' · ' + time;
         const button = this.querySelector('button')!;
-        button.title = 'Switch to ' + (this.use24Hour ? '12' : '24') + '-hour time';
-        button.setAttribute('aria-label', 'Berkeley, CA · ' + time + '. ' + button.title);
+        const hint = 'Switch to ' + (this.use24Hour ? '12' : '24') + '-hour time';
+        button.setAttribute('aria-label', 'Berkeley, CA · ' + time + '. ' + hint);
+        this.querySelector('[role=tooltip] span')!.textContent = hint;
         this.timer = window.setTimeout(() => this.update(), 60000 - Date.now() % 60000);
       }
       disconnectedCallback() { window.clearTimeout(this.timer); }
@@ -132,11 +144,14 @@ const image = new URL('/share.png', Astro.site);
     const dark = matchMedia('(prefers-color-scheme: dark)');
     function syncTheme(){
       const night = getComputedStyle(document.body).colorScheme === 'dark';
-      theme.querySelector('use')!.setAttribute('href', night ? '#sun' : '#moon');
-      theme.setAttribute('aria-label', night ? 'Switch to light mode' : 'Switch to dark mode');
+      theme.toggleAttribute('data-dark', night);
+      const hint = night ? 'Switch to light mode' : 'Switch to dark mode';
+      theme.setAttribute('aria-label', hint);
+      theme.nextElementSibling!.querySelector('span')!.textContent = hint;
       return night;
     }
     syncTheme();
+    document.addEventListener('astro:after-swap', syncTheme);
     theme.removeAttribute('disabled');
     dark.addEventListener('change',syncTheme);
     theme.addEventListener('click',()=>{

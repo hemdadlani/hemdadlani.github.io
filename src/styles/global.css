@@ -1,15 +1,32 @@
 @import "tailwindcss";
+@import "./range.css";
 
 :root {
-  color-scheme: light;
+  color-scheme:light;
   scrollbar-gutter: stable;
   view-transition-name:none;
 }
 @supports not (scrollbar-gutter: stable) {
   html { overflow-y: scroll; }
 }
-@media(prefers-color-scheme:dark){ :root:not([data-theme=light]) {color-scheme:dark} }
+@media (prefers-color-scheme:dark){ :root:not([data-theme=light]) {color-scheme:dark} }
 :root[data-theme=dark]{color-scheme:dark}
+@media screen and (hover:hover) and (pointer:fine) and (forced-colors:none) {
+  :root { --scroll-thumb:#7975d6; }
+  @supports selector(::-webkit-scrollbar-button) {
+    :root::-webkit-scrollbar { width:10px; }
+    :root::-webkit-scrollbar-button { display:none; width:0; height:0; }
+    :root::-webkit-scrollbar-track { background:transparent; }
+    :root::-webkit-scrollbar-thumb {
+      background:var(--scroll-thumb) padding-box;
+      border:2px solid transparent;
+      border-radius:10px;
+    }
+  }
+  @supports not selector(::-webkit-scrollbar-button) {
+    :root { scrollbar-width:thin; scrollbar-color:var(--scroll-thumb) transparent; }
+  }
+}
 body {
   min-height:100dvh;
   display:flex;
@@ -44,7 +61,25 @@ nav a[aria-current] { color:var(--blue); }
 .utilities { display:flex; margin-right:-13px; color:var(--ink); }
 .utilities button { padding:13px; cursor:pointer; }
 .utilities button:hover { color:var(--blue); }
+#commands { display:flex; align-items:center; gap:7px; }
+#commands kbd {
+  display:none; padding:1px 5px; border:1px solid var(--line); border-radius:5px;
+  color:var(--muted); font:500 11px/1.5 'Inter Variable',sans-serif; white-space:nowrap;
+}
+#commands:is(:hover,:focus-visible) kbd { color:var(--purple); }
+@media (min-width: 700px) and (pointer:fine) {
+  #commands kbd { display:block; }
+}
+#theme { display:grid; }
 #theme:disabled { visibility:hidden; }
+#theme svg { grid-area:1 / 1; }
+#theme:not([data-dark]) .sun,
+#theme[data-dark] .moon { opacity:0; }
+@media (prefers-reduced-motion:no-preference) {
+  #theme:enabled svg { transition:transform 280ms ease-in-out, opacity 200ms ease-in-out; }
+  #theme:not([data-dark]) .sun { transform:rotate(-60deg) scale(.55); }
+  #theme[data-dark] .moon { transform:rotate(60deg) scale(.55); }
+}
 svg { width:18px; height:18px; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; fill:none; }
 .page-body { flex:1; display:flex; flex-direction:column; }
 main,footer { width:min(89%,710px); margin-inline:auto; }

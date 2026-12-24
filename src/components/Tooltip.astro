@@ -1,0 +1,66 @@
+---
+interface Props {
+  text: string;
+  shortcut?: string;
+  above?: boolean;
+  left?: boolean;
+}
+const { text, shortcut, above, left } = Astro.props;
+---
+<site-tooltip>
+  <slot />
+  <span role="tooltip" class:list={[{ above, left }]}>
+    <span>{text}</span>
+    {shortcut && <kbd>{shortcut}</kbd>}
+  </span>
+</site-tooltip>
+<script>
+  class SiteTooltip extends HTMLElement {
+    connectedCallback() {
+      const key = this.querySelector('kbd');
+      if (key?.textContent === 'Ctrl K' && /Mac|iPhone|iPad|iPod/.test(navigator.platform)) {
+        key.textContent = '⌘ K';
+      }
+      this.addEventListener('focusin', this.resetHint);
+      this.onpointerenter = () => this.removeAttribute('dismissed');
+    }
+    private resetHint() {
+      this.removeAttribute('dismissed');
+    }
+  }
+  customElements.define('site-tooltip', SiteTooltip);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape') return;
+    document.querySelectorAll('site-tooltip:hover, site-tooltip:focus-within')
+      .forEach(tip => tip.setAttribute('dismissed', ''));
+  });
+</script>
+<style>
+  site-tooltip { position:relative; display:inline-flex; vertical-align:middle; }
+  [role=tooltip] {
+    position:absolute; top:100%; right:0; z-index:5;
+    display:flex; align-items:center; gap:10px; white-space:nowrap;
+    padding:6px 9px; border:1px solid var(--line); border-radius:8px;
+    background:var(--paper); color:var(--ink);
+    font:400 12px/1.6 'Inter Variable',sans-serif; letter-spacing:normal;
+    box-shadow:0 4px 16px #0002; visibility:hidden; opacity:0;
+  }
+  .above { top:auto; bottom:100%; }
+  .left { left:0; right:auto; }
+  kbd {
+    font:inherit; font-weight:550; color:var(--purple);
+    background:color-mix(in srgb,var(--purple) 10%,transparent);
+    padding:1px 5px; border-radius:4px;
+  }
+  @media (prefers-reduced-motion:no-preference) {
+    [role=tooltip] { transition:opacity 120ms, visibility 120ms; }
+  }
+  @media (hover:hover) {
+    site-tooltip:hover:not([dismissed]) [role=tooltip] {
+      visibility:visible; opacity:1; transition-delay:200ms;
+    }
+  }
+  site-tooltip:not([dismissed]):has(> :global(:focus-visible)) [role=tooltip] {
+    visibility:visible; opacity:1;
+  }
+</style>

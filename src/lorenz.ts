@@ -1,3 +1,4 @@
+import { syncRange } from './range';
 type Point = [number, number, number];
 
 export function openLorenz(dialog: HTMLDialogElement) {
@@ -72,6 +73,7 @@ export function openLorenz(dialog: HTMLDialogElement) {
   }
 
   function regenerate() {
+    sliders.forEach(syncRange);
     [sigma, rho, beta] = sliders.map(input => input.valueAsNumber);
     // Use the classic exact value at the default slider position.
     if (beta === 2.67) beta = 8 / 3;

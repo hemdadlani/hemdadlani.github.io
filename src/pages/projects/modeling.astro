@@ -113,10 +113,11 @@ import Heading from '../../components/Heading.astro';
   button:hover { text-decoration: underline; }
   .inputs { display: grid; grid-template-columns: repeat(auto-fit,minmax(185px,1fr)); gap: 10px 24px; }
   label { flex-wrap: wrap; gap: 4px; justify-content: space-between; font-size: 14px; }
-  label span { color: var(--purple); font-variant-numeric: tabular-nums; }
+  label span { color: var(--muted); font-variant-numeric: tabular-nums; }
   input { width: 100%; height: 28px; accent-color: var(--blue); cursor: pointer; }
 </style>
 <script>
+  import { syncRange } from '../../range';
   class ModelLab extends HTMLElement {
     private frame = 0;
     private rolling = 0;
@@ -131,6 +132,7 @@ import Heading from '../../components/Heading.astro';
       const inputs = [...this.querySelectorAll('input')];
       const [axis, eccentricity, speed, rotation, rate] = inputs;
       function show(input: HTMLInputElement, value: string) {
+        syncRange(input);
         input.previousElementSibling!.textContent = value;
         input.setAttribute('aria-valuetext', value);
       }
@@ -207,6 +209,7 @@ import Heading from '../../components/Heading.astro';
       function drawWheel() {
         const d = Math.round(degrees);
         rotation.value = String(d);
+        syncRange(rotation);
         rotation.setAttribute('aria-valuetext', d + ' degrees');
         el('angle').textContent = d + '°';
         el('wheel').setAttribute('transform', 'translate(' + (start + 40 * d * Math.PI / 180) + ' 98) rotate(' + d + ')');
@@ -275,6 +278,7 @@ import Heading from '../../components/Heading.astro';
       const tau = 2 * Math.PI;
       let laps = 1, distance = 0, fraction = 0, last = 0;
       function label(input: HTMLInputElement, text: string) {
+        syncRange(input);
         input.previousElementSibling!.textContent = text;
         input.setAttribute('aria-valuetext', text);
       }

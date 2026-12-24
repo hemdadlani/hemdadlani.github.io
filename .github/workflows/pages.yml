@@ -1,9 +1,15 @@
 name: Deploy to GitHub Pages
+run-name: ${{ inputs.resume_update && 'Update resume' || '' }}
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      resume_update:
+        description: Update resume
+        type: boolean
+        default: false
 
 permissions:
   contents: read

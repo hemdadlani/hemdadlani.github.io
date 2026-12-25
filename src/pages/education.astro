@@ -2,11 +2,12 @@
 import Site from '../layouts/Site.astro';
 import Heading from '../components/Heading.astro';
 
-// Link to the first lecture listing for each course and semester.
-function classUrl(term: string, code: string) {
+import { courseCards, showCourseCards } from '../courseCards';
+
+function classUrl(term: string, code: string, lecture = '001') {
   const [season, year] = term.split(' ');
   const slug = [year, season, ...code.split(' ')].join('-').toLowerCase();
-  return 'https://classes.berkeley.edu/content/' + slug + '-001-lec-001';
+  return `https://classes.berkeley.edu/content/${slug}-${lecture}-lec-${lecture}`;
 }
 
 const semesters = [
@@ -24,7 +25,7 @@ const semesters = [
     term: 'Fall 2026',
     courses: [
       ['ECON 101A', 'Microeconomics (Quantitative)'],
-      ['MATH 104', 'Introduction to Analysis'],
+      ['MATH 104', 'Introduction to Analysis', '009'],
       ['MATH 113', 'Introduction to Abstract Algebra'],
       ['STAT 133', 'Concepts in Computing with Data'],
     ],
@@ -50,7 +51,7 @@ const semesters = [
 ] satisfies {
   term: string;
   status?: 'Planned' | 'In progress';
-  courses: [string, string][];
+  courses: [code: string, title: string, lecture?: string][];
 }[];
 ---
 <Site page="Education" description="Hem Dadlani’s studies at UC Berkeley and the College of San Mateo.">
@@ -71,9 +72,23 @@ const semesters = [
         <details class="term" data-status={status} open={index === 0}>
           <summary>{term}{status && <small>{status}</small>}</summary>
           <ul>
-            {courses.map(([code, title]) => (
-              <li><a href={classUrl(term, code)}>{code}</a>{title}</li>
-            ))}
+            {courses.map(([code, title, lecture]) => {
+              const card = showCourseCards && courseCards[code];
+              const id = 'course-' + code.replace(' ', '-');
+              return (
+                <li>
+                  <a href={classUrl(term, code, lecture)} aria-label={code} aria-describedby={card ? id : undefined}>
+                    {code}
+                    {card && (
+                      <span class="course-card" id={id} role="tooltip">
+                        <strong>{card.instructor}</strong>
+                        <span>{card.description}</span>
+                      </span>
+                    )}
+                  </a>{title}
+                </li>
+              );
+            })}
           </ul>
         </details>
       ))}
@@ -110,6 +125,29 @@ const semesters = [
   </section>
 </Site>
 <script>
+  document.addEventListener('astro:page-load', () => {
+    for (const card of document.querySelectorAll<HTMLElement>('.course-card')) {
+      const link = card.parentElement!;
+      const position = () => {
+        link.classList.remove('dismissed');
+        const rect = link.getBoundingClientRect();
+        const height = card.offsetHeight;
+        card.classList.toggle('below', rect.top < height + 8);
+        const center = (rect.height - height) / 2;
+        const top = Math.max(8 - rect.top, Math.min(center, innerHeight - rect.top - height - 8));
+        card.style.setProperty('--card-top', top + 'px');
+      };
+      link.onmouseenter = link.onfocus = position;
+    }
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      document.querySelectorAll('a:is(:hover, :focus) > .course-card').forEach(card => {
+        card.parentElement?.classList.add('dismissed');
+      });
+    }
+  });
+
   // Print every semester, then restore the visitor's expanded rows.
   let collapsed: HTMLDetailsElement[] = [];
   window.addEventListener('beforeprint', () => {
@@ -178,6 +216,47 @@ const semesters = [
     border-top: 1px solid var(--line);
   }
   .term a { font: 14px/1.7 ui-monospace, monospace; justify-self: start; }
+  .term a:has(.course-card) { position: relative; }
+  .course-card {
+    display: grid;
+    visibility: hidden;
+    position: absolute;
+    z-index: 2;
+    bottom: 100%;
+    left: -12px;
+    width: min(304px, 100vw - 80px);
+    padding: 17px 20px;
+    border: 1px solid var(--line);
+    border-radius: 13px;
+    background: var(--paper);
+    box-shadow: 0 10px 35px #0002;
+    font: 14px/1.5 system-ui, sans-serif;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .course-card.below { bottom: auto; top: 100%; }
+  /* Leave the course titles and timeline visible when the left margin has room. */
+  @media (min-width: 820px) {
+    .course-card, .course-card.below {
+      inset: var(--card-top, 0) calc(100% + 36px) auto auto;
+      width: min(300px, 50vw - 210px);
+    }
+    .course-card::after {
+      content: '';
+      position: absolute;
+      inset: 0 -37px 0 100%;
+    }
+  }
+  @media (min-width: 681px) and (max-width: 819px) {
+    .course-card { width: min(304px, 60vw); }
+  }
+  @media screen and (hover: hover) {
+    a:hover:not(.dismissed) .course-card { visibility: visible; }
+  }
+  @media screen {
+    a:focus-visible:not(.dismissed) .course-card { visibility: visible; }
+  }
+  .course-card strong { font-weight: 550; color: var(--ink); margin-bottom: 4px; }
   @media(max-width: 480px) {
     .term li { grid-template-columns: 1fr; }
   }

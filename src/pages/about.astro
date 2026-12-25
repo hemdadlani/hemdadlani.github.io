@@ -23,7 +23,19 @@ import Heading from '../components/Heading.astro';
       My official 3×3 personal best is 13.85 seconds.
     </p>
     <aside id="cubing" popover aria-labelledby="cubing-title">
-      <h2 id="cubing-title">Speedcubing</h2>
+      <div class="cubing-header">
+        <h2 id="cubing-title">Speedcubing</h2>
+        <button type="button" class="cube" aria-label="Turn the middle slice (M2)">
+          <span class="model" aria-hidden="true">
+            {['rotateX(90deg)', 'rotateY(0deg)', 'rotateY(90deg)', 'rotateX(-90deg)', 'rotateY(180deg)', 'rotateY(-90deg)'].map((face, index) =>
+              Array.from({ length: 9 }, (_, i) => (
+                <span class="tile" data-face={index} data-color={index} data-cell={i}
+                  style={{ '--face': face, '--x': (i % 3 - 1) * 10 + 'px', '--y': (Math.floor(i / 3) - 1) * 10 + 'px' }} />
+              ))
+            )}
+          </span>
+        </button>
+      </div>
       <dl>
         <dt>3×3 single</dt><dd>13.85 s</dd>
         <dt>3×3 average</dt><dd>18.06 s</dd>
@@ -39,14 +51,14 @@ import Heading from '../components/Heading.astro';
   </article>
 </Site>
 <style>
-  button {
+  [popovertarget] {
     color: var(--blue);
     cursor: pointer;
     text-decoration: underline dashed 1px;
     text-underline-offset: 4px;
     anchor-name: --speedcubing;
   }
-  button:is(:hover, :focus-visible), p:has(+ :popover-open) button { color: var(--purple); }
+  [popovertarget]:is(:hover, :focus-visible), p:has(+ :popover-open) button { color: var(--purple); }
   aside {
     position: fixed;
     margin: auto;
@@ -69,7 +81,31 @@ import Heading from '../components/Heading.astro';
       justify-self: anchor-center;
     }
   }
+  .cubing-header { display: flex; justify-content: space-between; align-items: center; }
   h2 { font-size: 23px; }
+  .cube { display: grid; place-items: center; width: 44px; height: 46px; cursor: pointer; }
+  .model {
+    display: grid;
+    place-items: center;
+    transform-style: preserve-3d;
+    transform: rotateX(-35.264deg) rotateY(-45deg);
+  }
+  .tile {
+    grid-area: 1 / 1;
+    width: 10px;
+    height: 10px;
+    transform: var(--face) translate3d(var(--x), var(--y), 15px);
+    backface-visibility: hidden;
+    background: var(--paper);
+    padding: .7px;
+  }
+  .tile::after { content: ''; display: block; height: 100%; border-radius: 1.4px; background: var(--sticker); }
+  [data-color="0"] { --sticker: light-dark(#deddd7, #faf9f5); }
+  [data-color="1"] { --sticker: var(--blue); }
+  [data-color="2"] { --sticker: var(--purple); }
+  [data-color="3"] { --sticker: #9197a5; }
+  [data-color="4"] { --sticker: light-dark(#8cb5ff, #3864aa); }
+  [data-color="5"] { --sticker: light-dark(#bb96ff, #7145af); }
   dl { display: grid; grid-template-columns: 1fr auto; row-gap: 6px; margin: 13px 0; }
   dt { color: var(--muted); }
   dd { text-align: right; font-variant-numeric: tabular-nums; }
@@ -81,6 +117,50 @@ import Heading from '../components/Heading.astro';
     const button = document.querySelector<HTMLButtonElement>('[popovertarget="cubing"]');
     const card = document.querySelector<HTMLElement>('#cubing');
     if (!button || !card) return;
+    const cube = card.querySelector<HTMLButtonElement>('.cube')!;
+    const tiles = Array.from(cube.querySelectorAll<HTMLElement>('.tile'));
+    // A half-turn reverses both coordinates perpendicular to its axis.
+    const moves = ['M2', 'E2', 'S2'];
+    const axes = ['X', 'Y', 'Z'];
+    let step = 0;
+    function renderCube() {
+      const turned = axes.map((_, axis) => step > axis && step <= axis + 3);
+      for (const tile of tiles) {
+        const face = Number(tile.dataset.face);
+        const cell = Number(tile.dataset.cell);
+        const middleColumn = cell % 3 === 1;
+        const middleRow = Math.floor(cell / 3) === 1;
+        const horizontal = face % 3 === 2 ? 2 : 0;
+        const vertical = face % 3 === 0 ? 2 : 1;
+        const reversed = (middleColumn && turned[horizontal]) !== (middleRow && turned[vertical]);
+        tile.dataset.color = String(reversed ? (face + 3) % 6 : face);
+      }
+      cube.setAttribute('aria-label', 'Turn the middle slice (' + moves[step % 3] + ')');
+    }
+    let turning = false;
+    cube.onclick = async () => {
+      if (turning) return;
+      turning = true;
+      const axis = step % 3;
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const animations = tiles.filter(tile => {
+          const face = Number(tile.dataset.face) % 3;
+          const cell = Number(tile.dataset.cell);
+          if (axis === 0) return face !== 2 && cell % 3 === 1;
+          if (axis === 1) return face !== 0 && Math.floor(cell / 3) === 1;
+          return face === 0 ? Math.floor(cell / 3) === 1 : face === 2 && cell % 3 === 1;
+        }).map(tile => {
+          const base = 'var(--face) translate3d(var(--x), var(--y), 15px)';
+          return tile.animate([0, 180].map(angle => ({
+            transform: 'rotate' + axes[axis] + '(' + angle + 'deg) ' + base,
+          })), { duration: 380, easing: 'ease-in-out' }).finished;
+        });
+        await Promise.allSettled(animations);
+      }
+      step = card.matches(':popover-open') ? (step + 1) % 6 : 0;
+      renderCube();
+      turning = false;
+    };
     let pinned = false;
     let timer: number;
     function cancelClose() { clearTimeout(timer); }
@@ -101,7 +181,7 @@ import Heading from '../components/Heading.astro';
       if (!pinned && card.matches(':popover-open')) event.preventDefault();
       pinned = !pinned;
     };
-    card.onbeforetoggle = event => { if (event.newState === 'closed') pinned = false; };
+    card.onbeforetoggle = event => { if (event.newState === 'closed') { pinned = false; step = 0; renderCube(); } };
     card.onpointerenter = cancelClose;
     card.onpointerleave = button.onpointerleave = closeLater;
     card.addEventListener('focusout', closeLater);

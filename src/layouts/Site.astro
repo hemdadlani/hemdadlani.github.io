@@ -5,7 +5,7 @@ import headingFont from '@fontsource-variable/newsreader/files/newsreader-latin-
 import bodyFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import '../styles/global.css';
 import Tooltip from '../components/Tooltip.astro';
-import Lorenz from '../components/Lorenz.astro';
+import Visualizations from '../components/Visualizations.astro';
 import Palette from '../components/Palette.astro';
 import { ClientRouter } from 'astro:transitions';
 const icons = {
@@ -80,7 +80,7 @@ const image = new URL('/share.png', Astro.site);
     </nav>
   </header>
   <Palette pages={pages} />
-  <Lorenz />
+  <Visualizations />
   <div class="page-body">
     <main id="content" tabindex="-1"><slot /></main>
     <footer class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">

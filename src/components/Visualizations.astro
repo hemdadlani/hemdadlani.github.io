@@ -1,0 +1,181 @@
+---
+import Tooltip from './Tooltip.astro';
+const lorenz = [
+  ['σ', 'Sigma', 5, 20, 0.5, 10],
+  ['ρ', 'Rho', 14, 50, 0.5, 28],
+  ['β', 'Beta', 1, 5, 0.01, 2.67],
+] as const;
+const fractals = [
+  ['Re(c)', 'Real part of c', -2.5, 1.5, 0.001, -0.8],
+  ['Im(c)', 'Imaginary part of c', -2, 2, 0.001, 0.156],
+  ['Iterations', 'Iterations', 32, 512, 16, 160],
+] as const;
+---
+{[lorenz, fractals].map(parameters => {
+  const fractal = parameters === fractals;
+  const id = fractal ? 'fractals' : 'lorenz';
+  return (
+    <dialog autofocus id={id} aria-labelledby={id + "-title"}>
+      <div class="bar">
+        <h2 id={id + "-title"}>{fractal ? "Mandelbrot set" : "Lorenz attractor"}<span>.</span></h2>
+        <form method="dialog"><button aria-label="Close visualization">Close ×</button></form>
+      </div>
+      <div class="plot">
+        <canvas tabindex="0" role="img" aria-label={fractal ? "Fractal explorer. Arrow keys pan, plus and minus zoom." : "Lorenz trajectory. Use arrow keys to rotate and plus or minus to zoom."}></canvas>
+        {fractal ? (
+          <div class="fractal-overlay">
+            <span class="parameter-point" hidden aria-hidden="true"></span>
+            <output aria-live="off" aria-label="Magnification">1×</output>
+            <div class="inset" aria-hidden="true">
+              <canvas></canvas>
+              <div>Julia set</div>
+            </div>
+          </div>
+        ) : <div class="coordinates" aria-hidden="true">
+          {['x','y','z'].map(axis => <div>{axis} <b></b></div>)}
+        </div>}
+      </div>
+      <div class="bar tools">
+        <div>
+          {fractal ? <button data-switch>Julia set</button> : <button data-play>Pause</button>}
+          <button data-reset>Reset</button>
+        </div>
+        <p>{fractal ? 'Click a point for Julia · Drag to pan · Scroll to zoom' : 'Drag to rotate · Scroll to zoom'}</p>
+        <div>
+          <Tooltip text="Zoom out" shortcut="-" above><button data-out aria-label="Zoom out">−</button></Tooltip>
+          <Tooltip text="Zoom in" shortcut="+" above><button data-in aria-label="Zoom in">+</button></Tooltip>
+        </div>
+      </div>
+      <div class="parameters">
+        {parameters.map(([symbol, name, min, max, step, value]) => (
+          <label>
+            <span>{symbol}</span> <strong>{value}</strong>
+            <input type="range" aria-label={name} {min} {max} {step} {value} />
+          </label>
+        ))}
+      </div>
+    </dialog>
+  );
+})}
+<script>
+  import { navigate } from 'astro:transitions/client';
+
+  // Astro owns both history entries and restores the page's scroll position.
+  async function syncVisualization() {
+    const hash = location.hash;
+    for (const view of document.querySelectorAll<HTMLDialogElement>('#lorenz, #fractals')) {
+      if (view.open && hash !== '#' + view.id) view.close();
+    }
+    if (hash !== '#lorenz' && hash !== '#fractals') return;
+    const dialog = document.querySelector<HTMLDialogElement>(hash)!;
+    const open = hash === '#lorenz'
+      ? (await import('../lorenz')).openLorenz
+      : (await import('../fractals')).openFractals;
+    if (!dialog.isConnected || dialog.open || location.hash !== hash) return;
+    open(dialog);
+    dialog.focus({ preventScroll: true });
+    // Only explicit dismissals navigate. A history traversal already moved us.
+    const dismiss = (event: Event) => {
+      event.preventDefault();
+      if (history.state?.visualization) history.back();
+      else {
+        history.replaceState(history.state, '', location.pathname + location.search);
+        dialog.close();
+      }
+    };
+    dialog.oncancel = dismiss;
+    dialog.onsubmit = dismiss;
+  }
+  window.addEventListener('popstate', syncVisualization);
+  document.addEventListener('astro:page-load', syncVisualization);
+  document.addEventListener('click', async event => {
+    const trigger = event.target instanceof Element && event.target.closest('[aria-controls="lorenz"]');
+    if (!(trigger instanceof HTMLButtonElement)) return;
+    if (event.detail > 0) trigger.blur();
+    await navigate(event.shiftKey ? '#fractals' : '#lorenz', { state: { visualization: true } });
+    await syncVisualization();
+  });
+</script>
+<style>
+  :global(html:has(#lorenz[open], #fractals[open])) { overflow: hidden; }
+  dialog {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    overflow: auto;
+    overscroll-behavior: contain;
+    max-height: none;
+    padding: 0 clamp(16px, 5vw, 76px);
+    background: var(--paper);
+    color: var(--ink);
+    margin: 0;
+    border: none;
+  }
+  dialog:focus { outline: none; }
+  dialog[open] { display: grid; grid-template-rows: auto minmax(170px, 1fr) auto auto; }
+  .bar, .tools div { display: flex; align-items: center; justify-content: space-between; }
+  .bar { min-height: 68px; border-bottom: 1px solid var(--line); }
+  h2 { font-size: clamp(22px, 4vw, 32px); }
+  span, button:hover, .coordinates { color: var(--blue); }
+  button { cursor: pointer; min-width: 44px; min-height: 44px; padding: 0 10px; font-size: 14px; }
+  [data-play] { width: 64px; }
+  [data-in], [data-out] { font-size: 22px; }
+  .plot { position: relative; min-height: 0; }
+  canvas { color: var(--blue); position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  canvas:focus-visible { outline: 1px dashed var(--purple); outline-offset: -2px; }
+  .fractal-overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+  .parameter-point {
+    position: absolute; left: 0; top: 0; width: 10px; height: 10px;
+    margin: -5px; background: var(--purple); border: 1.5px solid var(--paper);
+    border-radius: 50%; box-shadow: 0 0 0 1px var(--ink), 0 1px 5px #0005;
+  }
+  .fractal-overlay output {
+    position: absolute; top: 14px; left: 10px; padding: 3px 8px;
+    background: var(--paper); color: var(--blue); border-radius: 6px;
+    font: 13px/1.65 ui-monospace, monospace;
+  }
+  [data-in]:disabled, [data-out]:disabled { color: var(--muted); opacity: .45; cursor: default; }
+  .inset {
+    position: absolute; top: 14px; right: 0; width: clamp(92px, 19%, 210px);
+    border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
+    color: var(--muted); background: var(--paper); pointer-events: none;
+    font-size: 12px; text-align: center; padding-bottom: 5px;
+  }
+  .inset canvas { color: var(--purple); position: static; display: block; height: auto; aspect-ratio: 1.5; }
+  #fractals .plot > canvas { cursor: crosshair; }
+  #fractals .plot > canvas:active { cursor: grabbing; }
+  [data-switch] { color: var(--blue); }
+  #fractals label span { font-size: clamp(15px, 2.4vw, 22px); }
+  #fractals strong { font-size: 13px; }
+  @media(max-width: 760px) {
+    #fractals .tools p { display: none; }
+    #fractals label { display: flex; flex-direction: column; align-items: start; }
+    #fractals .parameters { gap: 4vw; }
+  }
+  .coordinates b { color: var(--purple); }
+  strong { color: var(--muted); }
+  .coordinates, strong { font: 15px/1.65 ui-monospace, monospace; }
+  .coordinates { position: absolute; top: 14px; left: 0; pointer-events: none; }
+  b { font-weight: 400; display: inline-block; width: 7ch; text-align: right; }
+  p { color: var(--muted); font-size: 13px; }
+  .parameters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6vw; padding: 18px 0 24px; }
+  label { display: grid; grid-template-columns: 1fr auto; align-items: center; min-width: 0; }
+  label span { font: 24px 'Newsreader Variable', serif; }
+  input { grid-column: 1 / -1; width: 100%; min-width: 0; height: 32px; accent-color: var(--blue); cursor: pointer; }
+  @media(max-width: 620px), (max-height: 500px) {
+    .bar { min-height: 50px; }
+    .parameters { padding: 12px 0; }
+    .tools p { display: none; }
+    .coordinates { display: flex; gap: 10px; font-size: 12px; }
+  }
+  @media(max-height: 400px) {
+    dialog[open] { grid-template-rows: auto minmax(110px, 1fr) auto auto; }
+    .bar { min-height: 44px; }
+    .parameters { padding: 4px 0; }
+    label { grid-template-columns: auto 5ch minmax(0, 1fr); gap: 6px; }
+    input { grid-column: 3; }
+  }
+</style>
